@@ -1,1 +1,1 @@
-# if2150-2025-k02-g02-proxivity
+# IF2150-2025-K02-G02-Proxivity
