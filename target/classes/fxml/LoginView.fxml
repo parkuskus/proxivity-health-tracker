@@ -39,6 +39,11 @@
             <PasswordField fx:id="passwordField" promptText="Enter your password"/>
         </VBox>
 
+       <!-- Error label (WAJIB ADA) -->
+       <Label fx:id="errorLabel"
+              text=""
+              style="-fx-text-fill: red; -fx-font-size: 12;" />
+              
         <!-- Login button -->
         <Button text="Login" onAction="#handleLogin"
                 style="-fx-background-color: #1f7bff; -fx-text-fill: white;
