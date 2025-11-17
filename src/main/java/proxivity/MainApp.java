@@ -1,29 +1,41 @@
 package proxivity;
 
-import java.sql.Connection;
-
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import proxivity.utils.Database;
 
 public class MainApp extends Application {
 
+    private static Scene scene;
+
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/MainView.fxml"));
-        Scene scene = new Scene(loader.load());
 
-        primaryStage.setTitle("Proxivity Dashboard");
+        // Initialize database
+        Database.initialize();
+
+        scene = new Scene(loadFXML("LoginView"), 900, 600);
+        primaryStage.setTitle("Proxivity");
         primaryStage.setScene(scene);
         primaryStage.show();
     }
 
+    public static void setRoot(String fxml) {
+        try {
+            scene.setRoot(loadFXML(fxml));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static Parent loadFXML(String name) throws Exception {
+        return new FXMLLoader(MainApp.class.getResource("/fxml/" + name + ".fxml")).load();
+    }
+
     public static void main(String[] args) {
-        try (Connection conn = Database.getConnection()) {
-            System.out.println("DB OK: " + conn);
-        } catch (Exception e) { e.printStackTrace(); }
         launch(args);
     }
 }

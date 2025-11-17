@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.image.*?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="proxivity.controllers.LoginController"
+           style="-fx-background-color: linear-gradient(to bottom, #eef5ff, #dce9ff);">
+
+    <!-- Card di tengah -->
+    <VBox alignment="CENTER" spacing="20" maxWidth="420"
+          style="-fx-background-color: white; -fx-padding: 40;
+                 -fx-background-radius: 20;
+                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 20, 0, 0, 5);">
+
+        <!-- Logo -->
+        <ImageView fitWidth="70" preserveRatio="true">
+            <Image url="@../img/logo-proxivity.png"/>
+        </ImageView>
+
+        <Label text="Welcome to Proxivity"
+               style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #3a6be0;"/>
+
+        <Label text="Track your health, one day at a time."
+               style="-fx-text-fill: #666; -fx-font-size: 12;"/>
+
+        <!-- Username field -->
+        <VBox alignment="CENTER_LEFT" spacing="5">
+            <Label text="Username"/>
+            <TextField fx:id="usernameField" promptText="Enter your username"/>
+        </VBox>
+
+        <!-- Password field -->
+        <VBox alignment="CENTER_LEFT" spacing="5">
+            <Label text="Password"/>
+            <PasswordField fx:id="passwordField" promptText="Enter your password"/>
+        </VBox>
+
+        <!-- Login button -->
+        <Button text="Login" onAction="#handleLogin"
+                style="-fx-background-color: #1f7bff; -fx-text-fill: white;
+                       -fx-font-weight: bold; -fx-padding: 10;
+                       -fx-background-radius: 10;"/>
+
+        <!-- Register button -->
+        <Button text="Register" onAction="#goToRegister"
+                style="-fx-background-color: white;
+                       -fx-border-color: #1f7bff;
+                       -fx-text-fill: #1f7bff;
+                       -fx-padding: 8;
+                       -fx-background-radius: 10;
+                       -fx-border-radius: 10;"/>
+    </VBox>
+</StackPane>

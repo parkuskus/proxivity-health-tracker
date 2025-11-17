@@ -1,4 +1,7 @@
 proxivity\controllers\DashboardController.class
 proxivity\MainApp.class
 proxivity\utils\Database.class
-proxivity\models\UserProfile.class
+proxivity\controllers\LoginController.class
+proxivity\dao\UserDAO.class
+proxivity\models\User.class
+proxivity\controllers\RegisterController.class
