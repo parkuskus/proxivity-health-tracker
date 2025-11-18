@@ -1,0 +1,35 @@
+package proxivity.models;
+
+public class UserProfile {
+    private int id;
+    private int userId;
+    private String nama;
+    private int usia;
+    private double berat;
+    private double tinggi;
+    private String gender;
+    private double bmi;
+    private String bmiCategory;
+
+    // Constructor
+    public UserProfile(int id, int userId, String nama, int usia, double berat, 
+                       double tinggi, String gender) {
+        this.id = id;
+        this.userId = userId;
+        this.nama = nama;
+        this.usia = usia;
+        this.berat = berat;
+        this.tinggi = tinggi;
+        this.gender = gender;
+        calculateBMI();
+    }
+
+    // Calculate BMI
+    private void calculateBMI() {
+        if (tinggi > 0 && berat > 0) {
+            double tinggiM = tinggi / 100.0;
+            this.bmi = berat / (tinggiM * tinggiM);
+            this.bmiCategory = classifyBMI(this.bmi);
+        }
+    }
+}
