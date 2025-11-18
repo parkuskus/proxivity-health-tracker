@@ -39,5 +39,28 @@ public class UserProfile {
         else if (bmi < 30.0) return "Overweight";
         else return "Obese";
     }
-    
+
+    // Getters
+    public int getId() { return id; }
+    public int getUserId() { return userId; }
+    public String getNama() { return nama; }
+    public int getUsia() { return usia; }
+    public double getBerat() { return berat; }
+    public double getTinggi() { return tinggi; }
+    public String getGender() { return gender; }
+    public double getBmi() { return bmi; }
+    public String getBmiCategory() { return bmiCategory; }
+
+    // Setters
+    public void setNama(String nama) { this.nama = nama; }
+    public void setUsia(int usia) { this.usia = usia; }
+    public void setBerat(double berat) { 
+        this.berat = berat;
+        calculateBMI();
+    }
+    public void setTinggi(double tinggi) { 
+        this.tinggi = tinggi;
+        calculateBMI();
+    }
+    public void setGender(String gender) { this.gender = gender; }
 }
