@@ -66,6 +66,7 @@ public class Database {
                     date TEXT NOT NULL,
                     food_id INTEGER,
                     servings REAL DEFAULT 1.0,
+                    calories REAL DEFAULT 0,
                     activity_id INTEGER,
                     duration_minutes REAL,
                     FOREIGN KEY(user_id) REFERENCES users(id),
@@ -73,6 +74,13 @@ public class Database {
                     FOREIGN KEY(activity_id) REFERENCES activities(id)
                 );
             """);
+
+            // If an older DB exists without the `calories` column, try to add it safely
+            try {
+                stmt.execute("ALTER TABLE daily_logs ADD COLUMN calories REAL DEFAULT 0;");
+            } catch (Exception ignore) {
+                // Column probably already exists — ignore
+            }
 
             // CALORIE TARGETS (for I-06)
             stmt.execute("""

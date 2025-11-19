@@ -193,11 +193,8 @@
                     </VBox>
                     
                     <!-- RIGHT SIDE: Goal Achievement Card -->
-                    <VBox spacing="0" HBox.hgrow="ALWAYS"
-                          style="-fx-background-color: linear-gradient(to bottom right, #D4A93A, #C9991F);
-                                 -fx-background-radius: 20;
-                                 -fx-padding: 40;
-                                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);">
+                      <VBox spacing="0" HBox.hgrow="ALWAYS" styleClass="goal-achievement-card"
+                          style="-fx-background-color: linear-gradient(to bottom right, #D4A93A, #C9991F);">
                         
                         <!-- Goal Achievement Header -->
                         <Label text="Goal Achievement" 
@@ -213,7 +210,7 @@
                             </VBox>
                             
                             <!-- Circular Progress Indicator (Simulated with ProgressIndicator) -->
-                            <StackPane prefWidth="140" prefHeight="140">
+                            <StackPane prefWidth="140" prefHeight="140" alignment="CENTER">
                                 <Circle radius="70" 
                                        style="-fx-fill: transparent; 
                                               -fx-stroke: rgba(255,255,255,0.3); 
@@ -221,8 +218,7 @@
                                 <ProgressIndicator fx:id="progressTarget" progress="0.45" 
                                                  prefWidth="140" prefHeight="140"
                                                  style="-fx-accent: white; -fx-progress-color: white;"/>
-                                <Label text="45%" 
-                                       style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                                    <!-- Center label removed; using left-hand large `lblProgress` for percentage -->
                             </StackPane>
                         </HBox>
                         
@@ -314,7 +310,78 @@
                     </VBox>
                 </HBox>
                 
-            </VBox>
+                        <!-- TODAY'S SUMMARY SECTION -->
+                        <VBox spacing="20" styleClass="summary-card">
+                    
+                          <!-- Title -->
+                              <Label text="Today's Summary" styleClass="summary-title"/>
+                    
+                          <!-- Calories Consumed Progress -->
+                          <VBox spacing="12">
+                           <HBox spacing="0" alignment="CENTER_LEFT">
+                            <Label text="Calories Consumed" 
+                                style="-fx-font-size: 15; -fx-text-fill: #374151;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblSummaryConsumed" text="895 kcal" 
+                                style="-fx-font-size: 16; -fx-font-weight: 600; -fx-text-fill: #4169E1;"/>
+                           </HBox>
+                        
+                           <!-- Progress Bar with Percentage -->
+                        <StackPane>
+                            <ProgressBar fx:id="progressSummaryBar" progress="0.448" 
+                                       prefWidth="Infinity" prefHeight="20" styleClass="summary-progress-bar"/>
+                            <Label fx:id="lblSummaryPercentage" text="44.8%" 
+                                   style="-fx-font-size: 12; -fx-font-weight: 600; -fx-text-fill: white;"/>
+                        </StackPane>
+                          </VBox>
+                    
+                          <!-- Stats Grid (2x2) -->
+                          <GridPane hgap="20" vgap="15" style="-fx-padding: 10 0 0 0;">
+                        
+                           <!-- Row 1: Calories Burned -->
+                        <HBox spacing="0" alignment="CENTER_LEFT" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="summary-stat-box-yellow">
+                            <Label text="Calories Burned" 
+                                style="-fx-font-size: 14; -fx-text-fill: #78350F;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblSummaryBurned" text="700 kcal" 
+                                style="-fx-font-size: 15; -fx-font-weight: 600; -fx-text-fill: #F59E0B;"/>
+                           </HBox>
+                        
+                           <!-- Row 1: Net Calories -->
+                        <HBox spacing="0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="summary-stat-box-purple">
+                            <Label text="Net Calories" 
+                                style="-fx-font-size: 14; -fx-text-fill: #581C87;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblSummaryNet" text="195 kcal" 
+                                style="-fx-font-size: 15; -fx-font-weight: 600; -fx-text-fill: #9333EA;"/>
+                           </HBox>
+                        
+                           <!-- Row 2: Remaining to Target -->
+                        <HBox spacing="0" alignment="CENTER_LEFT" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="summary-stat-box-green">
+                            <Label text="Remaining to Target" 
+                                style="-fx-font-size: 14; -fx-text-fill: #064E3B;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblSummaryRemaining" text="1105 kcal" 
+                                style="-fx-font-size: 15; -fx-font-weight: 600; -fx-text-fill: #10B981;"/>
+                           </HBox>
+                        
+                           <!-- Row 2: Target Status -->
+                        <HBox spacing="0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="summary-stat-box-blue">
+                            <Label text="Target Status" 
+                                style="-fx-font-size: 14; -fx-text-fill: #1E3A8A;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblSummaryStatus" text="On Track" 
+                                style="-fx-font-size: 15; -fx-font-weight: 600; -fx-text-fill: #4169E1;"/>
+                           </HBox>
+                        
+                           <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                           </columnConstraints>
+                          </GridPane>
+                      </VBox>
+
+                     </VBox>
         </ScrollPane>
     </center>
 

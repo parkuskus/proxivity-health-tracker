@@ -9,10 +9,10 @@
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="proxivity.controllers.TodoController"
-            stylesheets="@../css/dashboard.css"
+            stylesheets="@../css/todo.css"
             style="-fx-background-color: #fafafa;">
 
-    <!-- SIDEBAR (same as Dashboard) -->
+    <!-- SIDEBAR (same as before) -->
     <left>
         <VBox spacing="0" prefWidth="280" styleClass="sidebar">
             
@@ -34,9 +34,7 @@
             <!-- Navigation Menu -->
             <VBox spacing="5" style="-fx-padding: 20 15;">
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToDashboard">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToDashboard">
                     <StackPane prefWidth="22" prefHeight="22">
                         <VBox spacing="3" alignment="CENTER">
                             <HBox spacing="3">
@@ -52,36 +50,28 @@
                     <Label text="Dashboard" styleClass="nav-text"/>
                 </HBox>
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToProfile">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToProfile">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
                         <Label text="👤" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Profile" styleClass="nav-text"/>
                 </HBox>
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToCalories">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToCalories">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
                         <Label text="🍎" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Calories" styleClass="nav-text"/>
                 </HBox>
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToActivities">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToActivities">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
                         <Label text="⚡" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Activities" styleClass="nav-text"/>
                 </HBox>
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToTarget">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTarget">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
                         <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
                         <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
@@ -90,9 +80,7 @@
                     <Label text="Target" styleClass="nav-text"/>
                 </HBox>
                 
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box"
-                      onMouseClicked="#goToReports">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToReports">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
                         <Label text="📊" styleClass="nav-label-icon"/>
                     </StackPane>
@@ -100,12 +88,10 @@
                 </HBox>
                 
                 <!-- To-Do List - Active -->
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box,nav-button-active"
-                      onMouseClicked="#goToTodo">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box,nav-button-active" onMouseClicked="#goToTodo">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                      <Label text="✓" styleClass="nav-label-icon"/>
-                   </StackPane>
+                        <Label text="✓" styleClass="nav-label-icon"/>
+                    </StackPane>
                     <Label text="To-Do List" styleClass="nav-text-active"/>
                 </HBox>
             </VBox>
@@ -115,8 +101,7 @@
             <!-- Logout Button -->
             <VBox style="-fx-padding: 20;">
                 <Separator style="-fx-padding: 0 0 15 0;"/>
-                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button"
-                      onMouseClicked="#handleLogout">
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button" onMouseClicked="#handleLogout">
                     <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
                     <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
                 </HBox>
@@ -127,117 +112,123 @@
     <!-- MAIN CONTENT -->
     <center>
         <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
-            <VBox spacing="20" style="-fx-padding: 40;">
+            <VBox spacing="24" style="-fx-padding: 40;">
                 
                 <!-- Header -->
-                <VBox spacing="5">
-                    <Label text="To-Do List &amp; Calendar" styleClass="page-title"/>
-                    <Label text="Manage your daily schedule and tasks" styleClass="page-subtitle"/>
+                <VBox spacing="6">
+                    <Label text="To-Do Calendar" 
+                           style="-fx-font-size: 32; -fx-font-weight: bold; -fx-text-fill: #4169E1;"/>
+                    <Label text="Schedule and track your fitness and diet tasks" 
+                           style="-fx-font-size: 15; -fx-text-fill: #6B7280;"/>
                 </VBox>
                 
-                <HBox spacing="20">
+                <!-- Top Row: Calendar + Add Task Form -->
+                <HBox spacing="20" alignment="TOP_LEFT">
                     
-                    <!-- Form Card -->
-                    <VBox spacing="15" prefWidth="400" styleClass="chart-card">
+                    <!-- LEFT: Calendar Section -->
+                    <VBox spacing="16" prefWidth="420" maxWidth="420" styleClass="todo-card-white">
                         
-                        <Label text="Add / Update Task" styleClass="chart-title"/>
-                        
-                        <VBox spacing="5">
-                            <Label text="Title" style="-fx-text-fill: #444;"/>
-                            <TextField fx:id="txtJudul" promptText="Task title"
-                                      style="-fx-background-radius: 6; -fx-padding: 8;"/>
-                        </VBox>
-                        
-                        <VBox spacing="5">
-                            <Label text="Description" style="-fx-text-fill: #444;"/>
-                            <TextArea fx:id="txtDeskripsi" promptText="Task description"
-                                     prefRowCount="3"
-                                     style="-fx-background-radius: 6; -fx-padding: 8;"/>
-                        </VBox>
-                        
-                        <VBox spacing="5">
-                            <Label text="Date" style="-fx-text-fill: #444;"/>
-                            <DatePicker fx:id="dpDate" 
-                                       style="-fx-background-radius: 6;"/>
-                        </VBox>
-                        
-                        <HBox spacing="10">
-                            <VBox spacing="5" HBox.hgrow="ALWAYS">
-                                <Label text="Start Time (HH:MM)" style="-fx-text-fill: #444;"/>
-                                <TextField fx:id="txtStartTime" promptText="09:00"
-                                          style="-fx-background-radius: 6; -fx-padding: 8;"/>
-                            </VBox>
-                            
-                            <VBox spacing="5" HBox.hgrow="ALWAYS">
-                                <Label text="End Time (HH:MM)" style="-fx-text-fill: #444;"/>
-                                <TextField fx:id="txtEndTime" promptText="10:00"
-                                          style="-fx-background-radius: 6; -fx-padding: 8;"/>
-                            </VBox>
+                        <!-- Select Date Header -->
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="select-date-box" onMouseClicked="#handleDateSelect">
+                            <StackPane styleClass="select-date-icon" alignment="CENTER">
+                                <Label text="📅" style="-fx-font-size: 24;"/>
+                            </StackPane>
+                            <Label text="Select Date" styleClass="select-date-text"/>
                         </HBox>
                         
-                        <VBox spacing="5">
-                            <Label text="Priority" style="-fx-text-fill: #444;"/>
-                            <ComboBox fx:id="cbPrioritas" prefWidth="200"
-                                     style="-fx-background-radius: 6;"/>
+                        <!-- Calendar View (Simulated) -->
+                        <VBox spacing="12" fx:id="calendarView" styleClass="calendar-view">
+                            <!-- Calendar Month/Year Header -->
+                            <HBox spacing="0" alignment="CENTER">
+                                <Button text="◀" onAction="#handlePrevMonth" styleClass="calendar-nav-button"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="lblCalendarMonth" text="November 2025" styleClass="calendar-header"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="▶" onAction="#handleNextMonth" styleClass="calendar-nav-button"/>
+                            </HBox>
+                            
+                            <!-- Day Labels -->
+                            <GridPane hgap="5" vgap="5">
+                                <Label text="Su" GridPane.columnIndex="0" styleClass="calendar-day-label"/>
+                                <Label text="Mo" GridPane.columnIndex="1" styleClass="calendar-day-label"/>
+                                <Label text="Tu" GridPane.columnIndex="2" styleClass="calendar-day-label"/>
+                                <Label text="We" GridPane.columnIndex="3" styleClass="calendar-day-label"/>
+                                <Label text="Th" GridPane.columnIndex="4" styleClass="calendar-day-label"/>
+                                <Label text="Fr" GridPane.columnIndex="5" styleClass="calendar-day-label"/>
+                                <Label text="Sa" GridPane.columnIndex="6" styleClass="calendar-day-label"/>
+                            </GridPane>
+                            
+                            <!-- Calendar Grid (Will be populated dynamically) -->
+                            <GridPane fx:id="calendarGrid" hgap="4" vgap="4">
+                                <!-- Dates will be added programmatically -->
+                            </GridPane>
                         </VBox>
-                        
-                        <HBox spacing="10">
-                            <Button fx:id="btnCreate" text="Create" 
-                                   onAction="#handleCreate"
-                                   style="-fx-background-color: #1f7bff;
-                                          -fx-text-fill: white;
-                                          -fx-padding: 10 20;
-                                          -fx-background-radius: 8;"/>
-                            
-                            <Button fx:id="btnUpdate" text="Update" 
-                                   onAction="#handleUpdate"
-                                   style="-fx-background-color: #10b981;
-                                          -fx-text-fill: white;
-                                          -fx-padding: 10 20;
-                                          -fx-background-radius: 8;"/>
-                            
-                            <Button fx:id="btnDelete" text="Delete" 
-                                   onAction="#handleDelete"
-                                   style="-fx-background-color: #ef4444;
-                                          -fx-text-fill: white;
-                                          -fx-padding: 10 20;
-                                          -fx-background-radius: 8;"/>
-                        </HBox>
                     </VBox>
                     
-                    <!-- Table Card -->
-                    <VBox spacing="15" HBox.hgrow="ALWAYS" styleClass="chart-card">
+                    <!-- RIGHT: Add Task Form -->
+                    <VBox spacing="18" HBox.hgrow="ALWAYS" styleClass="todo-card-white">
                         
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label text="Your Schedule" styleClass="chart-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="btnToggleStatus" text="Toggle Status" 
-                                   onAction="#handleToggleStatus"
-                                   style="-fx-background-color: #6366f1;
-                                          -fx-text-fill: white;
-                                          -fx-padding: 8 16;
-                                          -fx-background-radius: 8;"/>
+                        <!-- Add Task Header -->
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="add-task-header">
+                            <StackPane styleClass="add-task-icon" alignment="CENTER">
+                                <Label text="+" style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                            </StackPane>
+                            <VBox spacing="2">
+                                <Label text="Add Task" styleClass="add-task-title"/>
+                                <Label fx:id="lblSelectedDate" text="Selected: 2025-11-09" styleClass="add-task-subtitle"/>
+                            </VBox>
                         </HBox>
                         
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label text="Filter by Date:" style="-fx-text-fill: #666;"/>
-                            <DatePicker fx:id="dpFilterDate" 
-                                       style="-fx-background-radius: 6;"/>
-                            <CheckBox fx:id="chkShowCompleted" text="Show Completed"
-                                     style="-fx-text-fill: #666;"/>
-                        </HBox>
+                        <!-- Task Description Input -->
+                        <VBox spacing="8">
+                            <Label text="Task Description" styleClass="task-field-label"/>
+                            <TextField fx:id="txtJudul" promptText="e.g., Morning run - 30 min" styleClass="task-input-field"/>
+                        </VBox>
                         
-                        <TableView fx:id="tblSchedule" prefHeight="400">
-                            <columns>
-                                <TableColumn fx:id="colJudul" text="Title" prefWidth="150"/>
-                                <TableColumn fx:id="colWaktuMulai" text="Start Time" prefWidth="150"/>
-                                <TableColumn fx:id="colWaktuSelesai" text="End Time" prefWidth="150"/>
-                                <TableColumn fx:id="colStatus" text="Status" prefWidth="100"/>
-                            </columns>
-                        </TableView>
+                        <!-- Add Task Button -->
+                        <Button text="+ Add Task" onAction="#handleCreate" maxWidth="Infinity" styleClass="btn-add-task"/>
+                        
+                        <!-- Tasks Summary Card -->
+                        <HBox spacing="16" alignment="CENTER_LEFT" styleClass="tasks-summary-card">
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="Tasks for 2025-11-09" styleClass="tasks-summary-title"/>
+                                <HBox spacing="8" alignment="BASELINE_LEFT">
+                                    <Label fx:id="lblTaskCount" text="2" styleClass="tasks-summary-count"/>
+                                    <Label text="scheduled tasks" styleClass="tasks-summary-label"/>
+                                </HBox>
+                            </VBox>
+                            <StackPane styleClass="tasks-summary-icon" alignment="CENTER">
+                                <Label text="✓" style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                            </StackPane>
+                        </HBox>
                     </VBox>
-                    
                 </HBox>
+                
+                <!-- Scheduled Tasks Section -->
+                <VBox spacing="16" styleClass="todo-card-white">
+                    <VBox spacing="4">
+                        <Label fx:id="lblScheduledTitle" text="Scheduled Tasks - 2025-11-09" styleClass="scheduled-section-title"/>
+                        <Label fx:id="lblScheduledCount" text="2 tasks for this day" styleClass="scheduled-section-subtitle"/>
+                    </VBox>
+                    
+                    <!-- Tasks List -->
+                    <VBox fx:id="tasksList" spacing="12">
+                        <!-- Task items will be added dynamically -->
+                    </VBox>
+                </VBox>
+                
+                <!-- All Upcoming Tasks Section -->
+                <VBox spacing="16" styleClass="todo-card-white">
+                    <VBox spacing="4">
+                        <Label text="All Upcoming Tasks" styleClass="upcoming-section-title"/>
+                        <Label fx:id="lblUpcomingCount" text="3 total tasks" styleClass="upcoming-section-subtitle"/>
+                    </VBox>
+                    
+                    <!-- All Tasks List -->
+                    <VBox fx:id="allTasksList" spacing="12">
+                        <!-- All task items will be added dynamically -->
+                    </VBox>
+                </VBox>
                 
             </VBox>
         </ScrollPane>

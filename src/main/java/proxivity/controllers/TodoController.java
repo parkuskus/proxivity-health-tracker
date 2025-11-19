@@ -2,8 +2,9 @@ package proxivity.controllers;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.*;
 import proxivity.dao.ScheduleDAO;
 import proxivity.models.ScheduleItem;
 import proxivity.utils.SessionManager;
@@ -13,195 +14,214 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.ResourceBundle;
 
 public class TodoController implements Initializable {
     
+    // Calendar components
+    @FXML private Label lblCalendarMonth;
+    @FXML private GridPane calendarGrid;
+    @FXML private VBox calendarView;
+    
+    // Add Task form
     @FXML private TextField txtJudul;
-    @FXML private TextArea txtDeskripsi;
-    @FXML private DatePicker dpDate;
-    @FXML private TextField txtStartTime;
-    @FXML private TextField txtEndTime;
-    @FXML private ComboBox<String> cbPrioritas;
-    @FXML private Button btnCreate;
-    @FXML private Button btnUpdate;
-    @FXML private Button btnDelete;
-    @FXML private Button btnToggleStatus;
-    @FXML private TableView<ScheduleItem> tblSchedule;
-    @FXML private TableColumn<ScheduleItem, String> colJudul;
-    @FXML private TableColumn<ScheduleItem, LocalDateTime> colWaktuMulai;
-    @FXML private TableColumn<ScheduleItem, LocalDateTime> colWaktuSelesai;
-    @FXML private TableColumn<ScheduleItem, String> colStatus;
-    @FXML private DatePicker dpFilterDate;
-    @FXML private CheckBox chkShowCompleted;
+    @FXML private Label lblSelectedDate;
+    @FXML private Label lblTaskCount;
+    
+    // Scheduled Tasks section
+    @FXML private Label lblScheduledTitle;
+    @FXML private Label lblScheduledCount;
+    @FXML private VBox tasksList;
+    
+    // All Upcoming Tasks section
+    @FXML private Label lblUpcomingCount;
+    @FXML private VBox allTasksList;
     
     private int userId;
-    private ScheduleItem selectedItem;
+    private LocalDate selectedDate;
+    private YearMonth currentMonth;
     
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userId = SessionManager.getCurrentUserId();
+        selectedDate = LocalDate.now();
+        currentMonth = YearMonth.now();
         
-        // Setup priority combo box
-        cbPrioritas.getItems().addAll("Low", "Medium", "High");
-        cbPrioritas.setValue("Medium");
+        // Initialize calendar
+        updateCalendar();
+        updateSelectedDateLabel();
         
-        // Setup table columns
-        colJudul.setCellValueFactory(new PropertyValueFactory<>("judul"));
-        colWaktuMulai.setCellValueFactory(new PropertyValueFactory<>("waktuMulai"));
-        colWaktuSelesai.setCellValueFactory(new PropertyValueFactory<>("waktuSelesai"));
-        colStatus.setCellValueFactory(cellData -> {
-            String status = cellData.getValue().getStatus() == 1 ? "Completed" : "Pending";
-            return new javafx.beans.property.SimpleStringProperty(status);
-        });
+        // Load tasks
+        loadTasks();
+    }
+    
+    private void updateCalendar() {
+        calendarGrid.getChildren().clear();
+        lblCalendarMonth.setText(currentMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy")));
         
-        // Load data
-        loadSchedule();
+        LocalDate firstOfMonth = currentMonth.atDay(1);
+        int dayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7; // Sunday = 0
+        int daysInMonth = currentMonth.lengthOfMonth();
         
-        // Table selection listener
-        tblSchedule.getSelectionModel().selectedItemProperty().addListener(
-            (obs, oldSelection, newSelection) -> {
-                if (newSelection != null) {
-                    selectedItem = newSelection;
-                    fillFormWithSelected();
-                }
+        int row = 0;
+        int col = dayOfWeek;
+        
+        for (int day = 1; day <= daysInMonth; day++) {
+            final LocalDate date = currentMonth.atDay(day);
+            Label dayLabel = new Label(String.valueOf(day));
+            dayLabel.setAlignment(Pos.CENTER);
+            dayLabel.setPrefWidth(40);
+            dayLabel.setPrefHeight(40);
+            dayLabel.getStyleClass().add("calendar-date");
+            
+            // Highlight selected date
+            if (date.equals(selectedDate)) {
+                dayLabel.getStyleClass().add("calendar-date-selected");
             }
-        );
-        
-        // Filter date listener
-        dpFilterDate.setOnAction(e -> loadSchedule());
-        chkShowCompleted.setOnAction(e -> loadSchedule());
+            
+            // Highlight today
+            if (date.equals(LocalDate.now())) {
+                dayLabel.getStyleClass().add("calendar-date-today");
+            }
+            
+            // Click handler
+            dayLabel.setOnMouseClicked(e -> {
+                selectedDate = date;
+                updateCalendar();
+                updateSelectedDateLabel();
+                loadTasks();
+            });
+            
+            calendarGrid.add(dayLabel, col, row);
+            
+            col++;
+            if (col > 6) {
+                col = 0;
+                row++;
+            }
+        }
+    }
+    
+    private void updateSelectedDateLabel() {
+        lblSelectedDate.setText("Selected: " + selectedDate.toString());
+    }
+    
+    @FXML
+    private void handlePrevMonth() {
+        currentMonth = currentMonth.minusMonths(1);
+        updateCalendar();
+    }
+    
+    @FXML
+    private void handleNextMonth() {
+        currentMonth = currentMonth.plusMonths(1);
+        updateCalendar();
+    }
+    
+    @FXML
+    private void handleDateSelect() {
+        // Already handled by calendar click
     }
     
     @FXML
     private void handleCreate() {
-        try {
-            String judul = txtJudul.getText();
-            String deskripsi = txtDeskripsi.getText();
-            LocalDate date = dpDate.getValue();
-            LocalTime startTime = LocalTime.parse(txtStartTime.getText());
-            LocalTime endTime = txtEndTime.getText().isEmpty() ? null : LocalTime.parse(txtEndTime.getText());
-            
-            if (judul.isEmpty() || date == null) {
-                showAlert("Error", "Please fill in title and date");
-                return;
-            }
-            
-            LocalDateTime waktuMulai = LocalDateTime.of(date, startTime);
-            LocalDateTime waktuSelesai = endTime != null ? LocalDateTime.of(date, endTime) : null;
-            int prioritas = cbPrioritas.getSelectionModel().getSelectedIndex() + 1;
-            
-            if (ScheduleDAO.createScheduleItem(userId, judul, deskripsi, 
-                                              waktuMulai, waktuSelesai, prioritas)) {
-                showAlert("Success", "Schedule item created successfully");
-                clearForm();
-                loadSchedule();
-            } else {
-                showAlert("Error", "Failed to create schedule item");
-            }
-        } catch (Exception e) {
-            showAlert("Error", "Invalid input: " + e.getMessage());
-        }
-    }
-    
-    @FXML
-    private void handleUpdate() {
-        if (selectedItem == null) {
-            showAlert("Error", "Please select an item to update");
+        String judul = txtJudul.getText().trim();
+        if (judul.isEmpty()) {
+            showAlert("Error", "Please enter a task description");
             return;
         }
         
-        try {
-            String judul = txtJudul.getText();
-            String deskripsi = txtDeskripsi.getText();
-            LocalDate date = dpDate.getValue();
-            LocalTime startTime = LocalTime.parse(txtStartTime.getText());
-            LocalTime endTime = txtEndTime.getText().isEmpty() ? null : LocalTime.parse(txtEndTime.getText());
-            
-            LocalDateTime waktuMulai = LocalDateTime.of(date, startTime);
-            LocalDateTime waktuSelesai = endTime != null ? LocalDateTime.of(date, endTime) : null;
-            int prioritas = cbPrioritas.getSelectionModel().getSelectedIndex() + 1;
-            
-            if (ScheduleDAO.updateScheduleItem(selectedItem.getId(), judul, deskripsi,
-                                              waktuMulai, waktuSelesai, prioritas)) {
-                showAlert("Success", "Schedule item updated successfully");
-                clearForm();
-                loadSchedule();
-            } else {
-                showAlert("Error", "Failed to update schedule item");
+        // Create task at 09:00 by default
+        LocalDateTime waktuMulai = LocalDateTime.of(selectedDate, LocalTime.of(9, 0));
+        LocalDateTime waktuSelesai = waktuMulai.plusHours(1); // 1 hour duration
+        
+        if (ScheduleDAO.createScheduleItem(userId, judul, "", waktuMulai, waktuSelesai, 2)) {
+            showAlert("Success", "Task created successfully");
+            txtJudul.clear();
+            loadTasks();
+        } else {
+            showAlert("Error", "Failed to create task");
+        }
+    }
+    
+    private void loadTasks() {
+        // Load tasks for selected date
+        List<ScheduleItem> scheduledTasks = ScheduleDAO.getScheduleByDate(userId, selectedDate);
+        lblScheduledTitle.setText("Scheduled Tasks - " + selectedDate.toString());
+        lblScheduledCount.setText(scheduledTasks.size() + " task" + (scheduledTasks.size() != 1 ? "s" : "") + " for this day");
+        lblTaskCount.setText(String.valueOf(scheduledTasks.size()));
+        
+        // Clear and populate scheduled tasks list
+        tasksList.getChildren().clear();
+        for (ScheduleItem item : scheduledTasks) {
+            tasksList.getChildren().add(createTaskCard(item, true));
+        }
+        
+        // Load all upcoming tasks
+        List<ScheduleItem> allTasks = ScheduleDAO.getPendingItems(userId);
+        lblUpcomingCount.setText(allTasks.size() + " total task" + (allTasks.size() != 1 ? "s" : ""));
+        
+        // Clear and populate all tasks list
+        allTasksList.getChildren().clear();
+        for (ScheduleItem item : allTasks) {
+            allTasksList.getChildren().add(createTaskCard(item, false));
+        }
+    }
+    
+    private HBox createTaskCard(ScheduleItem item, boolean showCheckbox) {
+        HBox card = new HBox(14);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.getStyleClass().add("task-item-card");
+        
+        // Checkbox (circle icon)
+        if (showCheckbox) {
+            Label checkbox = new Label("○");
+            checkbox.setStyle("-fx-font-size: 20; -fx-text-fill: #4169E1;");
+            checkbox.getStyleClass().add("task-checkbox");
+            checkbox.setOnMouseClicked(e -> {
+                ScheduleDAO.toggleStatus(item.getId());
+                loadTasks();
+            });
+            card.getChildren().add(checkbox);
+        } else {
+            Label checkboxAlt = new Label(item.getStatus() == 1 ? "✓" : "○");
+            checkboxAlt.setStyle("-fx-font-size: 18; -fx-text-fill: " + 
+                                (item.getStatus() == 1 ? "#10B981" : "#4169E1") + ";");
+            checkboxAlt.setOnMouseClicked(e -> {
+                ScheduleDAO.toggleStatus(item.getId());
+                loadTasks();
+            });
+            card.getChildren().add(checkboxAlt);
+        }
+        
+        // Task info
+        VBox info = new VBox(4);
+        info.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(info, Priority.ALWAYS);
+        
+        Label title = new Label(item.getJudul());
+        title.getStyleClass().add("task-item-title");
+        
+        Label date = new Label(item.getWaktuMulai().toLocalDate().toString());
+        date.getStyleClass().add("task-item-date");
+        
+        info.getChildren().addAll(title, date);
+        card.getChildren().add(info);
+        
+        // Delete button
+        Label deleteBtn = new Label("🗑");
+        deleteBtn.getStyleClass().add("task-delete-icon");
+        deleteBtn.setOnMouseClicked(e -> {
+            if (ScheduleDAO.deleteScheduleItem(item.getId())) {
+                loadTasks();
             }
-        } catch (Exception e) {
-            showAlert("Error", "Invalid input: " + e.getMessage());
-        }
-    }
-    
-    @FXML
-    private void handleDelete() {
-        if (selectedItem == null) {
-            showAlert("Error", "Please select an item to delete");
-            return;
-        }
+        });
+        card.getChildren().add(deleteBtn);
         
-        if (ScheduleDAO.deleteScheduleItem(selectedItem.getId())) {
-            showAlert("Success", "Schedule item deleted successfully");
-            clearForm();
-            loadSchedule();
-        } else {
-            showAlert("Error", "Failed to delete schedule item");
-        }
-    }
-    
-    @FXML
-    private void handleToggleStatus() {
-        if (selectedItem == null) {
-            showAlert("Error", "Please select an item");
-            return;
-        }
-        
-        if (ScheduleDAO.toggleStatus(selectedItem.getId())) {
-            loadSchedule();
-        } else {
-            showAlert("Error", "Failed to toggle status");
-        }
-    }
-    
-    private void loadSchedule() {
-        tblSchedule.getItems().clear();
-        
-        if (dpFilterDate.getValue() != null) {
-            // Load by specific date
-            tblSchedule.getItems().addAll(
-                ScheduleDAO.getScheduleByDate(userId, dpFilterDate.getValue())
-            );
-        } else if (!chkShowCompleted.isSelected()) {
-            // Load only pending items
-            tblSchedule.getItems().addAll(ScheduleDAO.getPendingItems(userId));
-        } else {
-            // Load all items
-            tblSchedule.getItems().addAll(ScheduleDAO.getAllSchedule(userId));
-        }
-    }
-    
-    private void fillFormWithSelected() {
-        txtJudul.setText(selectedItem.getJudul());
-        txtDeskripsi.setText(selectedItem.getDeskripsi());
-        dpDate.setValue(selectedItem.getWaktuMulai().toLocalDate());
-        txtStartTime.setText(selectedItem.getWaktuMulai().toLocalTime().toString());
-        if (selectedItem.getWaktuSelesai() != null) {
-            txtEndTime.setText(selectedItem.getWaktuSelesai().toLocalTime().toString());
-        }
-        cbPrioritas.getSelectionModel().select(selectedItem.getPrioritas() - 1);
-    }
-    
-    private void clearForm() {
-        txtJudul.clear();
-        txtDeskripsi.clear();
-        dpDate.setValue(null);
-        txtStartTime.clear();
-        txtEndTime.clear();
-        cbPrioritas.setValue("Medium");
-        selectedItem = null;
-        tblSchedule.getSelectionModel().clearSelection();
+        return card;
     }
     
     private void showAlert(String title, String message) {
@@ -212,6 +232,7 @@ public class TodoController implements Initializable {
         alert.showAndWait();
     }
 
+    // Navigation methods
     @FXML
     private void goToDashboard() {
         MainApp.setRoot("Dashboard");
@@ -252,5 +273,4 @@ public class TodoController implements Initializable {
         SessionManager.logout();
         MainApp.setRoot("LoginView");
     }
-
 }
