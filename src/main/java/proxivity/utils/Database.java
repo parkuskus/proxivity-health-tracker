@@ -107,6 +107,10 @@ public class Database {
                     waktu_selesai TEXT,
                     prioritas INTEGER DEFAULT 1,
                     status INTEGER DEFAULT 0,
+                    FOREIGN KEY(user_id) REFERENCES users(id)
+                );
+            """);
+
             // Table: calorie_entries (user specific quick logs)
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS calorie_entries (
