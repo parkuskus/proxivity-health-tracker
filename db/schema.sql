@@ -45,3 +45,14 @@ CREATE TABLE IF NOT EXISTS daily_logs (
     FOREIGN KEY(food_id) REFERENCES foods(id),
     FOREIGN KEY(activity_id) REFERENCES activities(id)
 );
+
+-- CALORIE ENTRIES (manual quick logs)
+CREATE TABLE IF NOT EXISTS calorie_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    food_name TEXT NOT NULL,
+    calories REAL NOT NULL,
+    entry_date TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);

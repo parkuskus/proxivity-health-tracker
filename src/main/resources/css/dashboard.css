@@ -17,7 +17,7 @@
 
 /* Logo Icon Background */
 .logo-icon {
-    -fx-background-color: linear-gradient(135deg, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3b82f6, #2563eb);
     -fx-background-radius: 12px;
     -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.35), 10, 0, 0, 3);
 }
@@ -121,19 +121,19 @@
 }
 
 .card-blue {
-    -fx-background-color: linear-gradient(to bottom right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3b82f6, #2563eb);
 }
 
 .card-orange {
-    -fx-background-color: linear-gradient(to bottom right, #f97316, #ea580c);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #f97316, #ea580c);
 }
 
 .card-cyan {
-    -fx-background-color: linear-gradient(to bottom right, #06b6d4, #0891b2);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #06b6d4, #0891b2);
 }
 
 .card-yellow {
-    -fx-background-color: linear-gradient(to bottom right, #eab308, #ca8a04);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #eab308, #ca8a04);
 }
 
 .card-label {
