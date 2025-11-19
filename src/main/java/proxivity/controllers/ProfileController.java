@@ -3,6 +3,7 @@ package proxivity.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import proxivity.dao.ProfileDAO;
 import proxivity.models.UserProfile;
 import proxivity.utils.SessionManager;
@@ -22,6 +23,7 @@ public class ProfileController implements Initializable {
     @FXML private Label lblBMICategory;
     @FXML private Label lblErrorMessage;
     @FXML private Label lblSuccessMessage;
+    @FXML private VBox bmiCard;
     
     private int userId;
     private UserProfile currentProfile;
@@ -38,15 +40,12 @@ public class ProfileController implements Initializable {
             return;
         }
         
-        // Setup gender combobox
         cbGender.getItems().addAll("Male", "Female", "Other");
         
         // Load existing profile
         loadProfile();
         
-        // Add listeners for real-time BMI calculation
-        txtBerat.textProperty().addListener((obs, old, newVal) -> calculateAndDisplayBMI());
-        txtTinggi.textProperty().addListener((obs, old, newVal) -> calculateAndDisplayBMI());
+        // REMOVED: Auto-calculation listeners
         
         System.out.println("=== ProfileController Initialize SUCCESS ===");
     }
@@ -62,36 +61,84 @@ public class ProfileController implements Initializable {
             txtTinggi.setText(String.valueOf(currentProfile.getTinggi()));
             cbGender.setValue(currentProfile.getGender());
             
+            // Display BMI
             lblBMI.setText(String.format("%.1f", currentProfile.getBmi()));
             lblBMICategory.setText(currentProfile.getBmiCategory());
-            setBMICategoryStyle(currentProfile.getBmiCategory());
+            updateBMICardColor(currentProfile.getBmiCategory());
         } else {
             System.out.println("No existing profile found.");
             lblBMI.setText("--");
             lblBMICategory.setText("No Data");
+            updateBMICardColor("No Data");
         }
     }
     
     @FXML
-    public void calculateAndDisplayBMI() {
+    private void handleCalculateBMI() {
+        System.out.println("=== Calculate BMI START ===");
+        
+        lblErrorMessage.setVisible(false);
+        
         try {
             double berat = Double.parseDouble(txtBerat.getText());
             double tinggi = Double.parseDouble(txtTinggi.getText());
             
-            if (tinggi > 0 && berat > 0) {
-                double tinggiMeter = tinggi / 100.0;
-                double bmi = berat / (tinggiMeter * tinggiMeter);
-                String category = getBMICategory(bmi);
-                
-                lblBMI.setText(String.format("%.1f", bmi));
-                lblBMICategory.setText(category);
+            if (tinggi <= 0 || berat <= 0) {
+                lblErrorMessage.setText("Please enter valid height and weight values!");
+                lblErrorMessage.setVisible(true);
+                return;
             }
+            
+            double tinggiMeter = tinggi / 100.0;
+            double bmi = berat / (tinggiMeter * tinggiMeter);
+            String category = getBMICategory(bmi);
+            
+            lblBMI.setText(String.format("%.1f", bmi));
+            lblBMICategory.setText(category);
+            updateBMICardColor(category);
+            
+            System.out.println("BMI calculated: " + bmi + " - " + category);
+            
         } catch (NumberFormatException e) {
+            lblErrorMessage.setText("Please enter valid numbers for height and weight!");
+            lblErrorMessage.setVisible(true);
             lblBMI.setText("--");
             lblBMICategory.setText("Invalid Input");
+            updateBMICardColor("No Data");
+        }
+        
+        System.out.println("=== Calculate BMI END ===");
+    }
+    
+    private void updateBMICardColor(String category) {
+        // Remove all color classes
+        bmiCard.getStyleClass().removeAll(
+            "bmi-card-green", 
+            "bmi-card-orange", 
+            "bmi-card-yellow", 
+            "bmi-card-red",
+            "bmi-card-gray"
+        );
+        
+        // Add appropriate color based on category
+        switch (category) {
+            case "Normal":
+                bmiCard.getStyleClass().add("bmi-card-green");
+                break;
+            case "Overweight":
+                bmiCard.getStyleClass().add("bmi-card-orange");
+                break;
+            case "Underweight":
+                bmiCard.getStyleClass().add("bmi-card-yellow");
+                break;
+            case "Obese":
+                bmiCard.getStyleClass().add("bmi-card-red");
+                break;
+            default:
+                bmiCard.getStyleClass().add("bmi-card-gray");
+                break;
         }
     }
-
     
     private String getBMICategory(double bmi) {
         if (bmi < 18.5) return "Underweight";
@@ -100,26 +147,13 @@ public class ProfileController implements Initializable {
         else return "Obese";
     }
     
-    private void setBMICategoryStyle(String category) {
-        lblBMICategory.getStyleClass().removeAll("bmi-underweight", "bmi-normal", "bmi-overweight", "bmi-obese");
-        
-        switch (category) {
-            case "Underweight": lblBMICategory.getStyleClass().add("bmi-underweight"); break;
-            case "Normal": lblBMICategory.getStyleClass().add("bmi-normal"); break;
-            case "Overweight": lblBMICategory.getStyleClass().add("bmi-overweight"); break;
-            case "Obese": lblBMICategory.getStyleClass().add("bmi-obese"); break;
-        }
-    }
-    
     @FXML
     private void handleSaveProfile() {
         System.out.println("=== Save Profile START ===");
         
-        // Clear previous messages
         lblErrorMessage.setVisible(false);
         lblSuccessMessage.setVisible(false);
         
-        // Validation
         if (!validateInputs()) {
             return;
         }
@@ -139,6 +173,12 @@ public class ProfileController implements Initializable {
                 lblSuccessMessage.setText("Profile saved successfully!");
                 lblSuccessMessage.setVisible(true);
                 currentProfile = profile;
+                
+                // Update BMI display after saving
+                lblBMI.setText(String.format("%.1f", profile.getBmi()));
+                lblBMICategory.setText(profile.getBmiCategory());
+                updateBMICardColor(profile.getBmiCategory());
+                
                 System.out.println("Profile saved successfully!");
             } else {
                 lblErrorMessage.setText("Failed to save profile. Please try again.");
@@ -147,7 +187,7 @@ public class ProfileController implements Initializable {
             
         } catch (Exception e) {
             lblErrorMessage.setText("Error: " + e.getMessage());
-            lblErrorMessage.setVisible(false);
+            lblErrorMessage.setVisible(true);
             System.out.println("Error saving profile: " + e.getMessage());
         }
         
@@ -209,7 +249,6 @@ public class ProfileController implements Initializable {
         return true;
     }
     
-    // Navigation methods
     @FXML private void goToDashboard() { MainApp.setRoot("Dashboard"); }
     @FXML private void goToProfile() { /* Already on profile */ }
     @FXML private void goToCalories() { MainApp.setRoot("CaloriesView"); }
