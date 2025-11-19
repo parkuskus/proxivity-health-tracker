@@ -7,6 +7,14 @@ proxivity\dao\TargetDAO.class
 proxivity\MainApp.class
 proxivity\controllers\LoginController.class
 proxivity\controllers\RegisterController.class
+proxivity\models\CalorieEntry.class
+proxivity\dao\UserDAO.class
+proxivity\models\ActivityEntry.class
+proxivity\MainApp.class
+proxivity\controllers\LoginController.class
+proxivity\dao\CaloriesDAO.class
+proxivity\controllers\RegisterController.class
+proxivity\controllers\CaloriesController.class
 proxivity\dao\DashboardDAO.class
 proxivity\dao\ProfileDAO.class
 proxivity\utils\Database.class
@@ -18,3 +26,8 @@ proxivity\controllers\DashboardController.class
 proxivity\models\FoodEntry.class
 proxivity\models\User.class
 proxivity\dao\ScheduleDAO.class
+proxivity\controllers\CaloriesController$1.class
+proxivity\models\UserProfile.class
+proxivity\controllers\DashboardController.class
+proxivity\models\FoodEntry.class
+proxivity\models\User.class
