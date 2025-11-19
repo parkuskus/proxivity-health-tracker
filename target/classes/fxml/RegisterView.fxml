@@ -28,15 +28,31 @@
             <TextField fx:id="usernameField" promptText="Enter your username"/>
         </VBox>
 
-        <VBox spacing="8" alignment="CENTER_LEFT">
-            <Label text="Password"/>
-            <PasswordField fx:id="passwordField" promptText="Enter your password"/>
-        </VBox>
+              <VBox spacing="8" alignment="CENTER_LEFT">
+                     <Label text="Password"/>
+                     <HBox spacing="8" alignment="CENTER_LEFT">
+                            <StackPane HBox.hgrow="ALWAYS">
+                                   <PasswordField fx:id="passwordField" promptText="Enter your password"/>
+                                   <TextField fx:id="passwordVisibleField" promptText="Enter your password"
+                                                    visible="false" managed="false" />
+                            </StackPane>
+                            <Label fx:id="passwordToggle" text="👁" style="-fx-cursor: hand; -fx-font-size: 16; -fx-text-fill: #666;"
+                                      onMouseClicked="#togglePasswordVisibility"/>
+                     </HBox>
+              </VBox>
 
-        <VBox spacing="8" alignment="CENTER_LEFT">
-            <Label text="Confirm Password"/>
-            <PasswordField fx:id="confirmPasswordField" promptText="Re-enter your password"/>
-        </VBox>
+              <VBox spacing="8" alignment="CENTER_LEFT">
+                     <Label text="Confirm Password"/>
+                     <HBox spacing="8" alignment="CENTER_LEFT">
+                            <StackPane HBox.hgrow="ALWAYS">
+                                   <PasswordField fx:id="confirmPasswordField" promptText="Re-enter your password"/>
+                                   <TextField fx:id="confirmPasswordVisibleField" promptText="Re-enter your password"
+                                                    visible="false" managed="false" />
+                            </StackPane>
+                            <Label fx:id="confirmPasswordToggle" text="👁" style="-fx-cursor: hand; -fx-font-size: 16; -fx-text-fill: #666;"
+                                      onMouseClicked="#togglePasswordVisibility"/>
+                     </HBox>
+              </VBox>
 
         <!-- Error message -->
         <Label fx:id="errorLabel"

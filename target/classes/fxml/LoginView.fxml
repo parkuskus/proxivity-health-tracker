@@ -33,6 +33,10 @@
         <Label text="Track your health, one day at a time."
                style="-fx-font-size: 12; -fx-text-fill: #666;"/>
 
+        <!-- Error message (hidden by default) -->
+        <Label fx:id="errorLabel" text="" visible="false"
+               style="-fx-text-fill: #dc2626; -fx-font-size: 13; -fx-padding: 4 0 0 0; -fx-wrap-text: true;"/>
+
         <!-- Username Field -->
         <VBox alignment="CENTER_LEFT" spacing="5">
             <Label text="Username" style="-fx-text-fill: #444;" />
@@ -41,13 +45,22 @@
                        style="-fx-background-radius: 6; -fx-padding: 8;" />
         </VBox>
 
-        <!-- Password -->
-        <VBox alignment="CENTER_LEFT" spacing="5">
-            <Label text="Password" style="-fx-text-fill: #444;" />
-            <PasswordField fx:id="passwordField"
-                           promptText="Enter your password"
-                           style="-fx-background-radius: 6; -fx-padding: 8;" />
-        </VBox>
+              <!-- Password with eye toggle -->
+              <VBox alignment="CENTER_LEFT" spacing="5">
+                     <Label text="Password" style="-fx-text-fill: #444;" />
+                     <HBox spacing="8" alignment="CENTER_LEFT">
+                            <StackPane HBox.hgrow="ALWAYS">
+                                   <PasswordField fx:id="passwordField" promptText="Enter your password"
+                                                           style="-fx-background-radius: 6; -fx-padding: 8;" />
+                                   <!-- Visible password field (hidden by default) -->
+                                   <TextField fx:id="passwordVisibleField" promptText="Enter your password"
+                                                    style="-fx-background-radius: 6; -fx-padding: 8;"
+                                                    visible="false" managed="false" />
+                            </StackPane>
+                            <Label fx:id="passwordToggle" text="👁" style="-fx-cursor: hand; -fx-font-size: 16; -fx-text-fill: #666;"
+                                      onMouseClicked="#togglePasswordVisibility"/>
+                     </HBox>
+              </VBox>
 
         <!-- Login Button -->
         <Button text="Login" onAction="#handleLogin"

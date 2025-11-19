@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.shape.*?>
-<?import javafx.geometry.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx"
+    <?import javafx.scene.layout.*?>
+    <?import javafx.scene.control.*?>
+    <?import javafx.scene.shape.*?>
+    <?import javafx.geometry.*?>
+    <?import javafx.scene.image.*?>
+
+    <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="proxivity.controllers.ProfileController"
             stylesheets="@../css/profile.css"
             style="-fx-background-color: #fafafa;">
 
-    <!-- SIDEBAR (Same as before) -->
-    <left>
+        <!-- SIDEBAR (Same as Dashboard) -->
+        <left>
         <VBox spacing="0" prefWidth="280" styleClass="sidebar">
             
+            <!-- Logo Section -->
             <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
                 <HBox spacing="14" alignment="CENTER_LEFT">
-                    <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
-                        <Label text="→" style="-fx-text-fill: white; -fx-font-size: 22; -fx-font-weight: bold; -fx-rotate: -45;"/>
-                    </StackPane>
+                    <ImageView fitWidth="42" preserveRatio="true">
+                        <Image url="@../img/logo-proxivity.png"/>
+                    </ImageView>
                     <VBox spacing="0">
                         <Label text="Proxivity" styleClass="logo-title"/>
                         <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
@@ -29,8 +32,13 @@
             
             <Separator style="-fx-padding: 0 20;"/>
             
+            <!-- Navigation Menu -->
             <VBox spacing="5" style="-fx-padding: 20 15;">
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToDashboard">
+                
+                <!-- Dashboard - Active -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToDashboard">
                     <StackPane prefWidth="22" prefHeight="22">
                         <VBox spacing="3" alignment="CENTER">
                             <HBox spacing="3">
@@ -45,54 +53,66 @@
                     </StackPane>
                     <Label text="Dashboard" styleClass="nav-text"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box,nav-button-active" onMouseClicked="#goToProfile">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box,nav-button-active"
+                      onMouseClicked="#goToProfile">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="👤" style="-fx-font-size: 18;"/>
+                        <Label text="👤" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Profile" styleClass="nav-text-active"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToCalories">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToCalories">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="🍎" style="-fx-font-size: 18;"/>
+                        <Label text="🍎" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Calories" styleClass="nav-text"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToActivities">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToActivities">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="⚡" style="-fx-font-size: 18;"/>
+                        <Label text="⚡" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Activities" styleClass="nav-text"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTarget">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTarget">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2.5;"/>
-                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2;"/>
-                        <Circle radius="1.5" style="-fx-fill: #9ca3af;"/>
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #111827;"/>
                     </StackPane>
                     <Label text="Target" styleClass="nav-text"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToReports">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToReports">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="📊" style="-fx-font-size: 18;"/>
+                        <Label text="📊" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="Reports" styleClass="nav-text"/>
                 </HBox>
-                
-                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTodo">
+
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTodo">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #9ca3af; -fx-font-weight: bold;"/>
+                        <Label text="✓" styleClass="nav-label-icon"/>
                     </StackPane>
                     <Label text="To-Do List" styleClass="nav-text"/>
                 </HBox>
             </VBox>
-            
+
             <Region VBox.vgrow="ALWAYS"/>
-            
+
             <VBox style="-fx-padding: 20;">
                 <Separator style="-fx-padding: 0 0 15 0;"/>
                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button" onMouseClicked="#handleLogout">
