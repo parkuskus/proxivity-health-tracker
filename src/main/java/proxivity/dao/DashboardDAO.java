@@ -8,89 +8,82 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardDAO {
-    // Get food entries for today
-    public static List<FoodEntry> getTodayFoodEntries(int userId) {
+    
+    // Get food entries by specific date
+    public static List<FoodEntry> getFoodEntriesByDate(int userId, LocalDate date) {
         List<FoodEntry> entries = new ArrayList<>();
-        String sql = "SELECT * FROM daily_logs WHERE user_id = ? " +
-                     "AND date = ? AND food_id IS NOT NULL";
+        String sql = "SELECT dl.id, f.name, (f.calories_per_serving * dl.servings) as total_calories, dl.date " +
+                     "FROM daily_logs dl " +
+                     "JOIN foods f ON dl.food_id = f.id " +
+                     "WHERE dl.user_id = ? AND dl.date = ? AND dl.food_id IS NOT NULL";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             
             ps.setInt(1, userId);
-            ps.setString(2, LocalDate.now().toString());
+            ps.setString(2, date.toString());
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
-                // Get food details
-                String foodSql = "SELECT name, calories_per_serving FROM foods WHERE id = ?";
-                PreparedStatement foodPs = conn.prepareStatement(foodSql);
-                foodPs.setInt(1, rs.getInt("food_id"));
-                ResultSet foodRs = foodPs.executeQuery();
-                
-                if (foodRs.next()) {
-                    entries.add(new FoodEntry(
-                        rs.getInt("id"),
-                        userId,
-                        foodRs.getString("name"),
-                        foodRs.getDouble("calories_per_serving") * rs.getDouble("servings"),
-                        LocalDate.parse(rs.getString("date"))
-                    ));
-                }
+                entries.add(new FoodEntry(
+                    rs.getInt("id"),
+                    userId,
+                    rs.getString("name"),
+                    rs.getDouble("total_calories"),
+                    date
+                ));
             }
         } catch (Exception e) {
-            System.out.println("Error getting food entries: " + e.getMessage());
+            System.out.println("Error getting food entries by date: " + e.getMessage());
         }
         return entries;
     }
-
-    // Get activity entries for today
-    public static List<ActivityEntry> getTodayActivityEntries(int userId) {
+    
+    // Get activity entries by specific date
+    public static List<ActivityEntry> getActivityEntriesByDate(int userId, LocalDate date) {
         List<ActivityEntry> entries = new ArrayList<>();
-        String sql = "SELECT * FROM daily_logs WHERE user_id = ? " +
-                     "AND date = ? AND activity_id IS NOT NULL";
+        String sql = "SELECT dl.id, a.name, dl.duration_minutes, " +
+                     "(a.met_value * (SELECT berat FROM profiles WHERE user_id = ?) * (dl.duration_minutes / 60.0)) as calories_burned, " +
+                     "dl.date " +
+                     "FROM daily_logs dl " +
+                     "JOIN activities a ON dl.activity_id = a.id " +
+                     "WHERE dl.user_id = ? AND dl.date = ? AND dl.activity_id IS NOT NULL";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             
             ps.setInt(1, userId);
-            ps.setString(2, LocalDate.now().toString());
+            ps.setInt(2, userId);
+            ps.setString(3, date.toString());
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
-                // Get activity details
-                String actSql = "SELECT name, met_value FROM activities WHERE id = ?";
-                PreparedStatement actPs = conn.prepareStatement(actSql);
-                actPs.setInt(1, rs.getInt("activity_id"));
-                ResultSet actRs = actPs.executeQuery();
-                
-                if (actRs.next()) {
-                    double duration = rs.getDouble("duration_minutes");
-                    double met = actRs.getDouble("met_value");
-                    // Get user weight for calorie calculation
-                    UserProfile profile = ProfileDAO.getProfileByUserId(userId);
-                    double calories = 0;
-                    if (profile != null) {
-                        calories = met * profile.getBerat() * (duration / 60.0);
-                    }
-                    
-                    entries.add(new ActivityEntry(
-                        rs.getInt("id"),
-                        userId,
-                        actRs.getString("name"),
-                        duration,
-                        calories,
-                        LocalDate.parse(rs.getString("date"))
-                    ));
-                }
+                entries.add(new ActivityEntry(
+                    rs.getInt("id"),
+                    userId,
+                    rs.getString("name"),
+                    rs.getDouble("duration_minutes"),
+                    rs.getDouble("calories_burned"),
+                    date
+                ));
             }
         } catch (Exception e) {
-            System.out.println("Error getting activity entries: " + e.getMessage());
+            System.out.println("Error getting activity entries by date: " + e.getMessage());
         }
         return entries;
     }
-
-    // Get calorie target (default 2000 if not set)
+    
+    // Get today's food entries
+    public static List<FoodEntry> getTodayFoodEntries(int userId) {
+        return getFoodEntriesByDate(userId, LocalDate.now());
+    }
+    
+    // Get today's activity entries
+    public static List<ActivityEntry> getTodayActivityEntries(int userId) {
+        return getActivityEntriesByDate(userId, LocalDate.now());
+    }
+    
+    // Get calorie target (default 2000)
     public static int getCalorieTarget(int userId) {
         String sql = "SELECT calorie_target FROM user_settings WHERE user_id = ?";
         try (Connection conn = Database.getConnection();

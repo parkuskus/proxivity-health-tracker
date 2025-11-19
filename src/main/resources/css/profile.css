@@ -1,0 +1,329 @@
+/* ========================================
+   GLOBAL FONT IMPORT
+   ======================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    -fx-font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ========================================
+   SIDEBAR STYLES (Shared)
+   ======================================== */
+.sidebar {
+    -fx-background-color: #f8f9fa;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 18, 0, 3, 0);
+}
+
+.logo-icon {
+    -fx-background-color: #3b82f6;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.35), 10, 0, 0, 3);
+}
+
+.logo-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1e3a8a;
+    -fx-letter-spacing: -0.5px;
+}
+
+.logo-subtitle {
+    -fx-font-size: 10px;
+    -fx-text-fill: #9ca3af;
+    -fx-font-weight: 500;
+}
+
+.nav-button-box {
+    -fx-padding: 12 16;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+    -fx-background-color: transparent;
+}
+
+.nav-button-box:hover {
+    -fx-background-color: #e5e7eb;
+}
+
+.nav-button-active {
+    -fx-background-color: #3b82f6;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.3), 12, 0, 0, 4);
+}
+
+.nav-text {
+    -fx-text-fill: #4b5563;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+}
+
+.nav-text-active {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+}
+
+.nav-icon {
+    -fx-fill: #9ca3af;
+    -fx-stroke: #9ca3af;
+}
+
+.logout-button {
+    -fx-background-color: #fef2f2;
+    -fx-padding: 12 16;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.logout-button:hover {
+    -fx-background-color: #fee2e2;
+}
+
+/* ========================================
+   MAIN CONTENT STYLES
+   ======================================== */
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.page-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #111827;
+    -fx-letter-spacing: -0.5px;
+}
+
+.page-subtitle {
+    -fx-font-size: 15px;
+    -fx-text-fill: #6b7280;
+    -fx-font-weight: 400;
+}
+
+/* ========================================
+   FORM CARD (Left Column)
+   ======================================== */
+.form-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 18, 0, 0, 4);
+}
+
+.section-icon-bg {
+    -fx-background-color: #dbeafe;
+    -fx-background-radius: 10px;
+    -fx-min-width: 48px;
+    -fx-min-height: 48px;
+    -fx-max-width: 48px;
+    -fx-max-height: 48px;
+    -fx-alignment: center;
+}
+
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #111827;
+}
+
+/* Form Fields */
+.field-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #374151;
+}
+
+.input-field {
+    -fx-font-size: 14px;
+    -fx-padding: 12px 16px;
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #111827;
+}
+
+.input-field:focused {
+    -fx-border-color: #3b82f6;
+    -fx-background-color: white;
+}
+
+.combo-box-custom {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-font-size: 14px;
+    -fx-padding: 4px 8px;
+}
+
+/* Buttons */
+.btn-primary {
+    -fx-background-color: #3b82f6;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12px 28px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.3), 8, 0, 0, 2);
+}
+
+.btn-primary:hover {
+    -fx-background-color: #2563eb;
+}
+
+.btn-secondary {
+    -fx-background-color: white;
+    -fx-text-fill: #3b82f6;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12px 28px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #3b82f6;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #eff6ff;
+}
+
+/* ========================================
+   BMI CARD (Right Column - Green)
+   ======================================== */
+.bmi-card-green {
+    -fx-background-color: #10b981;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(16,185,129,0.3), 18, 0, 0, 6);
+}
+
+.bmi-icon-bg {
+    -fx-background-color: rgba(255,255,255,0.25);
+    -fx-background-radius: 16px;
+    -fx-min-width: 72px;
+    -fx-min-height: 72px;
+    -fx-max-width: 72px;
+    -fx-max-height: 72px;
+    -fx-alignment: center;
+}
+
+.bmi-card-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+    -fx-text-fill: white;
+}
+
+.bmi-value-large {
+    -fx-font-size: 56px;
+    -fx-font-weight: 700;
+    -fx-text-fill: white;
+    -fx-letter-spacing: -2px;
+}
+
+.bmi-badge {
+    -fx-font-size: 16px;
+    -fx-font-weight: 600;
+    -fx-text-fill: white;
+    -fx-background-color: rgba(255,255,255,0.25);
+    -fx-padding: 8px 20px;
+    -fx-background-radius: 8px;
+    -fx-alignment: center;
+}
+
+.bmi-info-section {
+    -fx-background-color: rgba(255,255,255,0.15);
+    -fx-background-radius: 12px;
+    -fx-padding: 20px;
+}
+
+.bmi-info-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: white;
+    -fx-padding: 0 0 8 0;
+}
+
+.bmi-info-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: rgba(255,255,255,0.9);
+}
+
+.bmi-info-value {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: white;
+}
+
+/* ========================================
+   MESSAGES
+   ======================================== */
+.error-message {
+    -fx-text-fill: #dc2626;
+    -fx-background-color: #fee2e2;
+    -fx-padding: 12px 16px;
+    -fx-background-radius: 8px;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+.success-message {
+    -fx-text-fill: #10b981;
+    -fx-background-color: #d1fae5;
+    -fx-padding: 12px 16px;
+    -fx-background-radius: 8px;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+/* ========================================
+   BMI CARD COLORS (Dynamic)
+   ======================================== */
+
+/* Green - Normal */
+.bmi-card-green {
+    -fx-background-color: #10b981;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(16,185,129,0.3), 18, 0, 0, 6);
+}
+
+/* Orange - Overweight */
+.bmi-card-orange {
+    -fx-background-color: #f97316;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(249,115,22,0.3), 18, 0, 0, 6);
+}
+
+/* Yellow - Underweight */
+.bmi-card-yellow {
+    -fx-background-color: #eab308;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(234,179,8,0.3), 18, 0, 0, 6);
+}
+
+/* Red - Obese */
+.bmi-card-red {
+    -fx-background-color: #ef4444;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(239,68,68,0.3), 18, 0, 0, 6);
+}
+
+/* Gray - No Data */
+.bmi-card-gray {
+    -fx-background-color: #6b7280;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(107,114,128,0.3), 18, 0, 0, 6);
+}

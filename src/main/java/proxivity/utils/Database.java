@@ -5,23 +5,17 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 
 public class Database {
+    private static final String URL = "jdbc:sqlite:db/proxivity.db";
 
-    private static final String DB_URL = "jdbc:sqlite:db/proxivity.db";
-
-    public static Connection getConnection() {
-        try {
-            Connection conn = DriverManager.getConnection(DB_URL);
-            return conn;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Cannot connect to DB");
-        }
+    public static Connection getConnection() throws Exception {
+        return DriverManager.getConnection(URL);
     }
 
     public static void initialize() {
-        try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
 
-            // USERS
+            // Table: users
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,45 +24,50 @@ public class Database {
                 );
             """);
 
-            // PROFILE
+            // Table: profiles
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS profiles (
-                    user_id INTEGER PRIMARY KEY,
-                    age INTEGER,
-                    height REAL,
-                    weight REAL,
-                    activity_level TEXT,
-                    target_calories INTEGER,
+                    idProfil INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    nama TEXT,
+                    usia INTEGER CHECK(usia > 0),
+                    berat REAL CHECK(berat > 0),
+                    tinggi REAL CHECK(tinggi > 0),
+                    gender TEXT CHECK (gender IN ('Male', 'Female', 'Other')),
                     FOREIGN KEY(user_id) REFERENCES users(id)
                 );
             """);
 
-            // FOODS
+            // Table: foods
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS foods (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
-                    calories INTEGER NOT NULL
+                    calories_per_serving REAL NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
             """);
 
-            // ACTIVITIES
+            // Table: activities
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS activities (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
-                    calories_burned INTEGER NOT NULL
+                    met_value REAL NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
             """);
 
-            // DAILY LOGS
+            // Table: daily_logs
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS daily_logs (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_id INTEGER,
+                    user_id INTEGER NOT NULL,
                     date TEXT NOT NULL,
                     food_id INTEGER,
+                    servings REAL DEFAULT 1.0,
                     activity_id INTEGER,
+                    duration_minutes REAL,
                     FOREIGN KEY(user_id) REFERENCES users(id),
                     FOREIGN KEY(food_id) REFERENCES foods(id),
                     FOREIGN KEY(activity_id) REFERENCES activities(id)
@@ -88,6 +87,7 @@ public class Database {
             """);
 
             // USER SETTINGS (if not exists - stores current active target)
+            // Table: user_settings
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS user_settings (
                     user_id INTEGER PRIMARY KEY,
@@ -115,6 +115,7 @@ public class Database {
             System.out.println("Database initialized!");
 
         } catch (Exception e) {
+            System.out.println("Database init error: " + e.getMessage());
             e.printStackTrace();
         }
     }

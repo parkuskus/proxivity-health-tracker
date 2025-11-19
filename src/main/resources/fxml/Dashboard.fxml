@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.DashboardController"
+            stylesheets="@../css/dashboard.css"
+            style="-fx-background-color: #fafafa;">
+
+    <!-- SIDEBAR -->
+    <left>
+        <VBox spacing="0" prefWidth="280" styleClass="sidebar">
+            
+            <!-- Logo Section -->
+            <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <!-- Logo Icon - Simple Arrow in Circle -->
+                    <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
+                        <Label text="→" style="-fx-text-fill: white; -fx-font-size: 22; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    </StackPane>
+                    <VBox spacing="0">
+                        <Label text="Proxivity" styleClass="logo-title"/>
+                        <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+            
+            <Separator style="-fx-padding: 0 20;"/>
+            
+            <!-- Navigation Menu -->
+            <VBox spacing="5" style="-fx-padding: 20 15;">
+                
+                <!-- Dashboard - Active -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box,nav-button-active"
+                      onMouseClicked="#goToDashboard">
+                    <StackPane prefWidth="22" prefHeight="22">
+                        <VBox spacing="3" alignment="CENTER">
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                    <Label text="Dashboard" styleClass="nav-text-active"/>
+                </HBox>
+                
+                <!-- Profile -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToProfile">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="👤" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Profile" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- Calories -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToCalories">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="🍎" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Calories" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- Activities -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToActivities">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="⚡" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Activities" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- Target -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTarget">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #9ca3af;"/>
+                    </StackPane>
+                    <Label text="Target" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- Reports -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToReports">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="📊" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Reports" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- To-Do List -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTodo">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #9ca3af; -fx-font-weight: bold;"/>
+                    </StackPane>
+                    <Label text="To-Do List" styleClass="nav-text"/>
+                </HBox>
+            </VBox>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <!-- Logout Button -->
+            <VBox style="-fx-padding: 20;">
+                <Separator style="-fx-padding: 0 0 15 0;"/>
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button"
+                      onMouseClicked="#handleLogout">
+                    <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="content-scroll">
+            <VBox spacing="28" style="-fx-padding: 40;">
+                
+                <!-- Header -->
+                <VBox spacing="6">
+                    <Label text="Dashboard" styleClass="page-title"/>
+                    <Label text="Overview of your daily health metrics" styleClass="page-subtitle"/>
+                </VBox>
+                
+                <!-- Stats Cards Grid -->
+                <GridPane hgap="24" vgap="24">
+                    
+                    <!-- Card 1: Calories In (Blue) -->
+                    <StackPane GridPane.columnIndex="0" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-blue">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Calories In" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Label text="↗" style="-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblCaloriesIn" text="0" styleClass="card-value"/>
+                            <Label fx:id="lblCaloriesInDesc" text="kcal consumed today" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
+                    
+                    <!-- Card 2: Calories Out (Orange) -->
+                    <StackPane GridPane.columnIndex="1" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-orange">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Calories Out" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Label text="↘" style="-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblCaloriesOut" text="0" styleClass="card-value"/>
+                            <Label fx:id="lblCaloriesOutDesc" text="kcal burned today" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
+                    
+                    <!-- Card 3: BMI (Cyan) -->
+                    <StackPane GridPane.columnIndex="2" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-cyan">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="BMI" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <StackPane>
+                                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5;"/>
+                                        <Circle radius="3.5" style="-fx-fill: white;"/>
+                                    </StackPane>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblBMI" text="N/A" styleClass="card-value"/>
+                            <Label fx:id="lblBMICategory" text="No profile data" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
+                    
+                    <!-- Card 4: Target Progress (Yellow) -->
+                    <StackPane GridPane.columnIndex="3" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-yellow">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Target Progress" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Circle radius="10" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5; -fx-stroke-dash-array: 20 8;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblTargetProgress" text="0.0%" styleClass="card-value"/>
+                            <Label fx:id="lblTargetDesc" text="of 2000 kcal target" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
+                    
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                    </columnConstraints>
+                </GridPane>
+                
+                <!-- Chart Card -->
+                <VBox spacing="18" styleClass="chart-card">
+                    <VBox spacing="4">
+                        <Label text="Daily Calorie Trend" styleClass="chart-title"/>
+                        <Label text="Last 7 days overview" styleClass="chart-subtitle"/>
+                    </VBox>
+                    
+                    <LineChart fx:id="chartCaloriesTrend" legendVisible="true" 
+                               prefHeight="320" animated="false">
+                        <xAxis>
+                            <CategoryAxis fx:id="xAxis" side="BOTTOM"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis fx:id="yAxis" side="LEFT"/>
+                        </yAxis>
+                    </LineChart>
+                </VBox>
+                
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
