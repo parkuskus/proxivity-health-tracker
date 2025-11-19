@@ -32,13 +32,22 @@ public class TargetController implements Initializable {
     
     // Display labels
     @FXML private Label lblCurrentTarget;
-    @FXML private ProgressBar progressTarget;
+    @FXML private javafx.scene.control.ProgressIndicator progressTarget;
     @FXML private Label lblProgress;
     @FXML private Label lblTargetValue;
     @FXML private Label lblConsumedValue;
     @FXML private Label lblCaloriesConsumed;
     @FXML private Label lblCaloriesBurned;
     @FXML private Label lblNetCalories;
+    
+    // Today's Summary fields
+    @FXML private Label lblSummaryConsumed;
+    @FXML private Label lblSummaryPercentage;
+    @FXML private ProgressBar progressSummaryBar;
+    @FXML private Label lblSummaryBurned;
+    @FXML private Label lblSummaryNet;
+    @FXML private Label lblSummaryRemaining;
+    @FXML private Label lblSummaryStatus;
     
     private int userId;
     private CalorieTarget selectedTarget;
@@ -140,6 +149,7 @@ public class TargetController implements Initializable {
     }
     
     private void loadTargets() {
+        if (tblTargets == null) return;
         tblTargets.getItems().clear();
         tblTargets.getItems().addAll(TargetDAO.getAllTargets(userId));
     }
@@ -154,6 +164,7 @@ public class TargetController implements Initializable {
         if (current != null) {
             double targetKcal = current.getTargetKcal();
             double progress = (caloriesIn / targetKcal) * 100.0;
+            double remaining = targetKcal - caloriesIn;
             
             lblCurrentTarget.setText(String.format("%.0f kcal", targetKcal));
             lblTargetValue.setText(String.format("%.0f kcal", targetKcal));
@@ -164,6 +175,25 @@ public class TargetController implements Initializable {
             lblCaloriesConsumed.setText(String.format("%.0f kcal", caloriesIn));
             lblCaloriesBurned.setText(String.format("%.0f kcal", caloriesOut));
             lblNetCalories.setText(String.format("%.0f kcal", netCalories));
+            
+            // Bottom section - Today's Summary
+            if (lblSummaryConsumed != null) lblSummaryConsumed.setText(String.format("%.0f kcal", caloriesIn));
+            if (lblSummaryPercentage != null) lblSummaryPercentage.setText(String.format("%.1f%%", progress));
+            if (progressSummaryBar != null) progressSummaryBar.setProgress(progress / 100.0);
+            if (lblSummaryBurned != null) lblSummaryBurned.setText(String.format("%.0f kcal", caloriesOut));
+            if (lblSummaryNet != null) lblSummaryNet.setText(String.format("%.0f kcal", netCalories));
+            if (lblSummaryRemaining != null) lblSummaryRemaining.setText(String.format("%.0f kcal", remaining > 0 ? remaining : 0));
+            
+            // Determine status
+            String status;
+            if (progress >= 90 && progress <= 110) {
+                status = "On Track";
+            } else if (progress > 110) {
+                status = "Over Target";
+            } else {
+                status = "Below Target";
+            }
+            if (lblSummaryStatus != null) lblSummaryStatus.setText(status);
         } else {
             lblCurrentTarget.setText("No target set");
             lblProgress.setText("0%");
@@ -177,11 +207,11 @@ public class TargetController implements Initializable {
     }
     
     private void clearForm() {
-        txtTargetKcal.clear();
-        dpStartDate.setValue(null);
-        dpEndDate.setValue(null);
+        if (txtTargetKcal != null) txtTargetKcal.clear();
+        if (dpStartDate != null) dpStartDate.setValue(null);
+        if (dpEndDate != null) dpEndDate.setValue(null);
         selectedTarget = null;
-        tblTargets.getSelectionModel().clearSelection();
+        if (tblTargets != null) tblTargets.getSelectionModel().clearSelection();
     }
     
     private void showAlert(String title, String message) {

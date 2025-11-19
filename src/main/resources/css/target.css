@@ -199,10 +199,12 @@
    GOAL ACHIEVEMENT CARD (Right Side - Gold)
    ======================================== */
 .goal-achievement-card {
-    -fx-background-color: linear-gradient(to bottom right, #D4A93A, #C9991F);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #D4A93A 0%, #C9991F 100%);
     -fx-background-radius: 20px;
     -fx-padding: 40px;
-    -fx-effect: dropshadow(gaussian, rgba(212,169,58,0.25), 18, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, rgba(212,169,58,0.22), 20, 0, 0, 6);
+    -fx-border-color: rgba(255,255,255,0.06);
+    -fx-border-width: 0.5px;
 }
 
 .goal-card-title {
@@ -252,7 +254,7 @@
 
 /* Blue Card - Calories Consumed */
 .stat-card-blue {
-    -fx-background-color: linear-gradient(to bottom right, #4169E1, #2952CC);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4169E1 0%, #2952CC 100%);
     -fx-background-radius: 16px;
     -fx-padding: 28px;
     -fx-effect: dropshadow(gaussian, rgba(65,105,225,0.2), 12, 0, 0, 3);
@@ -260,7 +262,7 @@
 
 /* Orange Card - Calories Burned */
 .stat-card-orange {
-    -fx-background-color: linear-gradient(to bottom right, #F97316, #EA580C);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #F97316 0%, #EA580C 100%);
     -fx-background-radius: 16px;
     -fx-padding: 28px;
     -fx-effect: dropshadow(gaussian, rgba(249,115,22,0.2), 12, 0, 0, 3);
@@ -268,7 +270,7 @@
 
 /* Purple Card - Net Calories */
 .stat-card-purple {
-    -fx-background-color: linear-gradient(to bottom right, #9333EA, #7C3AED);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #9333EA 0%, #7C3AED 100%);
     -fx-background-radius: 16px;
     -fx-padding: 28px;
     -fx-effect: dropshadow(gaussian, rgba(147,51,234,0.2), 12, 0, 0, 3);
@@ -395,4 +397,65 @@
 
 .goal-achievement-card:hover {
     -fx-effect: dropshadow(gaussian, rgba(212,169,58,0.35), 20, 0, 0, 5);
+}
+
+/* ========================================
+   TODAY'S SUMMARY SECTION
+   ======================================== */
+.summary-card {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #ffffff 0%, #f8fafc 100%);
+    -fx-background-radius: 20px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 18, 0, 0, 4);
+}
+
+.summary-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #4169E1;
+}
+
+/* Progress Bar in Summary */
+.summary-progress-bar {
+    -fx-accent: #111827;
+}
+
+.summary-progress-bar > .track {
+    -fx-background-color: #E5E7EB;
+    -fx-background-radius: 10px;
+}
+
+.summary-progress-bar > .bar {
+    -fx-background-color: #111827;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+}
+
+/* Summary Stat Boxes */
+.summary-stat-box-yellow {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #FEF3C7 0%, #FFF7CC 100%);
+    -fx-background-radius: 12px;
+    -fx-padding: 16px 20px;
+    -fx-effect: dropshadow(gaussian, rgba(250,215,70,0.08), 8, 0, 0, 2);
+}
+
+.summary-stat-box-purple {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #F3E8FF 0%, #EDE3FF 100%);
+    -fx-background-radius: 12px;
+    -fx-padding: 16px 20px;
+    -fx-effect: dropshadow(gaussian, rgba(147,51,234,0.06), 8, 0, 0, 2);
+}
+
+.summary-stat-box-green {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #D1FAE5 0%, #ECFDF5 100%);
+    -fx-background-radius: 12px;
+    -fx-padding: 16px 20px;
+    -fx-effect: dropshadow(gaussian, rgba(16,185,129,0.06), 8, 0, 0, 2);
+}
+
+.summary-stat-box-blue {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #EFF6FF 0%, #EEF2FF 100%);
+    -fx-background-radius: 12px;
+    -fx-padding: 16px 20px;
+    -fx-effect: dropshadow(gaussian, rgba(66,153,225,0.06), 8, 0, 0, 2);
 }
