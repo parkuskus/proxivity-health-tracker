@@ -20,6 +20,8 @@ public class MainApp extends Application {
         scene = new Scene(loadFXML("LoginView"), 900, 600);
         primaryStage.setTitle("Proxivity");
         primaryStage.setScene(scene);
+        // Start application maximized by default
+        primaryStage.setMaximized(true);
         primaryStage.show();
     }
 

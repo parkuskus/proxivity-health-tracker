@@ -1,0 +1,236 @@
+package proxivity.controllers;
+
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import proxivity.MainApp;
+import proxivity.dao.DashboardDAO;
+import proxivity.dao.TargetDAO;
+import proxivity.models.CalorieTarget;
+import proxivity.utils.SessionManager;
+
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.ResourceBundle;
+
+public class TargetController implements Initializable {
+    
+    // Form fields
+    @FXML private TextField txtTargetKcal;
+    @FXML private DatePicker dpStartDate;
+    @FXML private DatePicker dpEndDate;
+    @FXML private Button btnCreateTarget;
+    @FXML private Button btnUpdateTarget;
+    @FXML private Button btnDeleteTarget;
+    
+    // Table
+    @FXML private TableView<CalorieTarget> tblTargets;
+    @FXML private TableColumn<CalorieTarget, Double> colTargetKcal;
+    @FXML private TableColumn<CalorieTarget, LocalDate> colStartDate;
+    @FXML private TableColumn<CalorieTarget, LocalDate> colEndDate;
+    
+    // Display labels
+    @FXML private Label lblCurrentTarget;
+    @FXML private ProgressBar progressTarget;
+    @FXML private Label lblProgress;
+    @FXML private Label lblTargetValue;
+    @FXML private Label lblConsumedValue;
+    @FXML private Label lblCaloriesConsumed;
+    @FXML private Label lblCaloriesBurned;
+    @FXML private Label lblNetCalories;
+    
+    private int userId;
+    private CalorieTarget selectedTarget;
+    
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        userId = SessionManager.getCurrentUserId();
+
+        // Safely setup table columns only if they exist in the FXML
+        try {
+            if (colTargetKcal != null && colStartDate != null && colEndDate != null) {
+                colTargetKcal.setCellValueFactory(new PropertyValueFactory<>("targetKcal"));
+                colStartDate.setCellValueFactory(new PropertyValueFactory<>("startDate"));
+                colEndDate.setCellValueFactory(new PropertyValueFactory<>("endDate"));
+            }
+
+            // Load data if the table or labels exist
+            if (tblTargets != null) loadTargets();
+            updateCurrentTargetDisplay();
+
+            // Table selection listener (only if table exists)
+            if (tblTargets != null) {
+                tblTargets.getSelectionModel().selectedItemProperty().addListener(
+                    (obs, oldSelection, newSelection) -> {
+                        if (newSelection != null) {
+                            selectedTarget = newSelection;
+                            if (txtTargetKcal != null) txtTargetKcal.setText(String.valueOf(newSelection.getTargetKcal()));
+                            if (dpStartDate != null) dpStartDate.setValue(newSelection.getStartDate());
+                            if (dpEndDate != null) dpEndDate.setValue(newSelection.getEndDate());
+                        }
+                    }
+                );
+            }
+        } catch (Exception e) {
+            System.out.println("WARN: partial TargetView initialization - some UI components missing or changed: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void handleCreateTarget() {
+        try {
+            double targetKcal = Double.parseDouble(txtTargetKcal.getText());
+            LocalDate startDate = LocalDate.now(); // Auto-set to today
+            LocalDate endDate = null; // No end date by default
+            
+            if (TargetDAO.createTarget(userId, targetKcal, startDate, endDate)) {
+                showAlert("Success", "Target created successfully");
+                clearForm();
+                loadTargets();
+                updateCurrentTargetDisplay();
+            } else {
+                showAlert("Error", "Failed to create target");
+            }
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Please enter valid calorie value");
+        }
+    }
+    
+    @FXML
+    private void handleUpdateTarget() {
+        if (selectedTarget == null) {
+            showAlert("Error", "Please select a target to update");
+            return;
+        }
+        
+        try {
+            double targetKcal = Double.parseDouble(txtTargetKcal.getText());
+            LocalDate endDate = dpEndDate.getValue();
+            
+            if (TargetDAO.updateTarget(selectedTarget.getId(), targetKcal, endDate)) {
+                showAlert("Success", "Target updated successfully");
+                clearForm();
+                loadTargets();
+                updateCurrentTargetDisplay();
+            } else {
+                showAlert("Error", "Failed to update target");
+            }
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Please enter valid calorie value");
+        }
+    }
+    
+    @FXML
+    private void handleDeleteTarget() {
+        if (selectedTarget == null) {
+            showAlert("Error", "Please select a target to delete");
+            return;
+        }
+        
+        if (TargetDAO.deleteTarget(selectedTarget.getId())) {
+            showAlert("Success", "Target deleted successfully");
+            clearForm();
+            loadTargets();
+            updateCurrentTargetDisplay();
+        } else {
+            showAlert("Error", "Failed to delete target");
+        }
+    }
+    
+    private void loadTargets() {
+        tblTargets.getItems().clear();
+        tblTargets.getItems().addAll(TargetDAO.getAllTargets(userId));
+    }
+    
+    // KEEP ONLY THIS VERSION - Enhanced with all stats
+    private void updateCurrentTargetDisplay() {
+        CalorieTarget current = TargetDAO.getActiveTarget(userId, LocalDate.now());
+        double caloriesIn = DashboardDAO.getTotalCaloriesIn(userId, LocalDate.now());
+        double caloriesOut = DashboardDAO.getTotalCaloriesOut(userId, LocalDate.now());
+        double netCalories = caloriesIn - caloriesOut;
+        
+        if (current != null) {
+            double targetKcal = current.getTargetKcal();
+            double progress = (caloriesIn / targetKcal) * 100.0;
+            
+            lblCurrentTarget.setText(String.format("%.0f kcal", targetKcal));
+            lblTargetValue.setText(String.format("%.0f kcal", targetKcal));
+            lblProgress.setText(String.format("%.0f%%", progress));
+            progressTarget.setProgress(progress / 100.0);
+            
+            lblConsumedValue.setText(String.format("%.0f kcal", caloriesIn));
+            lblCaloriesConsumed.setText(String.format("%.0f kcal", caloriesIn));
+            lblCaloriesBurned.setText(String.format("%.0f kcal", caloriesOut));
+            lblNetCalories.setText(String.format("%.0f kcal", netCalories));
+        } else {
+            lblCurrentTarget.setText("No target set");
+            lblProgress.setText("0%");
+            progressTarget.setProgress(0);
+            lblTargetValue.setText("0 kcal");
+            lblConsumedValue.setText("0 kcal");
+            lblCaloriesConsumed.setText("0 kcal");
+            lblCaloriesBurned.setText("0 kcal");
+            lblNetCalories.setText("0 kcal");
+        }
+    }
+    
+    private void clearForm() {
+        txtTargetKcal.clear();
+        dpStartDate.setValue(null);
+        dpEndDate.setValue(null);
+        selectedTarget = null;
+        tblTargets.getSelectionModel().clearSelection();
+    }
+    
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    // Navigation methods
+    @FXML
+    private void goToDashboard() {
+        MainApp.setRoot("Dashboard");
+    }
+
+    @FXML
+    private void goToProfile() {
+        MainApp.setRoot("ProfileView");
+    }
+
+    @FXML
+    private void goToCalories() {
+        MainApp.setRoot("CaloriesView");
+    }
+
+    @FXML
+    private void goToActivities() {
+        MainApp.setRoot("ActivitiesView");
+    }
+
+    @FXML
+    private void goToTarget() {
+        MainApp.setRoot("TargetView");
+    }
+
+    @FXML
+    private void goToReports() {
+        MainApp.setRoot("ReportsView");
+    }
+
+    @FXML
+    private void goToTodo() {
+        MainApp.setRoot("TodoView");
+    }
+
+    @FXML
+    private void handleLogout() {
+        SessionManager.logout();
+        MainApp.setRoot("LoginView");
+    }
+}

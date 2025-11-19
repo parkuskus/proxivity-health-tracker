@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.TodoController"
+            style="-fx-background-color: linear-gradient(to bottom right, #eef5ff, #ffffff);">
+
+    <!-- SIDEBAR (same as Dashboard) -->
+    <left>
+        <VBox spacing="0" prefWidth="250" 
+              style="-fx-background-color: white; 
+                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0, 2, 0);">
+            
+            <!-- Logo Section -->
+            <VBox alignment="CENTER" spacing="10" style="-fx-padding: 30 20 20 20;">
+                <ImageView fitWidth="60" preserveRatio="true">
+                    <Image url="@../img/logo-proxivity.png"/>
+                </ImageView>
+                <Label text="Proxivity" 
+                       style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                <Label text="Track your health, one day at a time." 
+                       style="-fx-font-size: 11; -fx-text-fill: #666; -fx-text-alignment: center;"/>
+            </VBox>
+            
+            <Separator/>
+            
+            <!-- Navigation Menu -->
+            <VBox spacing="0" style="-fx-padding: 20 10;">
+                
+                <Button text="Dashboard" onAction="#goToDashboard"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Profile" onAction="#goToProfile"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Calories" onAction="#goToCalories"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Activities" onAction="#goToActivities"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Target" onAction="#goToTarget"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Reports" onAction="#goToReports"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <!-- To-Do List - Active -->
+                <Button text="To-Do List" onAction="#goToTodo"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #e3f2fd; 
+                               -fx-text-fill: #1f7bff;
+                               -fx-font-weight: bold;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;
+                               -fx-background-radius: 8;
+                               -fx-border-color: #1f7bff;
+                               -fx-border-width: 0 0 0 3;
+                               -fx-border-radius: 8;"/>
+            </VBox>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <!-- Logout Button -->
+            <VBox style="-fx-padding: 20;">
+                <Button text="Logout" onAction="#handleLogout"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #ffebee; 
+                               -fx-text-fill: #d32f2f;
+                               -fx-padding: 12 20;
+                               -fx-background-radius: 8;"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <VBox spacing="20" style="-fx-padding: 40;">
+                
+                <!-- Header -->
+                <VBox spacing="5">
+                    <Label text="To-Do List & Calendar" 
+                           style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                    <Label text="Manage your daily schedule and tasks" 
+                           style="-fx-font-size: 14; -fx-text-fill: #666;"/>
+                </VBox>
+                
+                <HBox spacing="20">
+                    
+                    <!-- Form Card -->
+                    <VBox spacing="15" prefWidth="400"
+                          style="-fx-background-color: white;
+                                 -fx-background-radius: 15;
+                                 -fx-padding: 25;
+                                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 12, 0, 0, 4);">
+                        
+                        <Label text="Add / Update Task" 
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                        
+                        <VBox spacing="5">
+                            <Label text="Title" style="-fx-text-fill: #444;"/>
+                            <TextField fx:id="txtJudul" promptText="Task title"
+                                      style="-fx-background-radius: 6; -fx-padding: 8;"/>
+                        </VBox>
+                        
+                        <VBox spacing="5">
+                            <Label text="Description" style="-fx-text-fill: #444;"/>
+                            <TextArea fx:id="txtDeskripsi" promptText="Task description"
+                                     prefRowCount="3"
+                                     style="-fx-background-radius: 6; -fx-padding: 8;"/>
+                        </VBox>
+                        
+                        <VBox spacing="5">
+                            <Label text="Date" style="-fx-text-fill: #444;"/>
+                            <DatePicker fx:id="dpDate" 
+                                       style="-fx-background-radius: 6;"/>
+                        </VBox>
+                        
+                        <HBox spacing="10">
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Start Time (HH:MM)" style="-fx-text-fill: #444;"/>
+                                <TextField fx:id="txtStartTime" promptText="09:00"
+                                          style="-fx-background-radius: 6; -fx-padding: 8;"/>
+                            </VBox>
+                            
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="End Time (HH:MM)" style="-fx-text-fill: #444;"/>
+                                <TextField fx:id="txtEndTime" promptText="10:00"
+                                          style="-fx-background-radius: 6; -fx-padding: 8;"/>
+                            </VBox>
+                        </HBox>
+                        
+                        <VBox spacing="5">
+                            <Label text="Priority" style="-fx-text-fill: #444;"/>
+                            <ComboBox fx:id="cbPrioritas" prefWidth="200"
+                                     style="-fx-background-radius: 6;"/>
+                        </VBox>
+                        
+                        <HBox spacing="10">
+                            <Button fx:id="btnCreate" text="Create" 
+                                   onAction="#handleCreate"
+                                   style="-fx-background-color: #1f7bff;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                            
+                            <Button fx:id="btnUpdate" text="Update" 
+                                   onAction="#handleUpdate"
+                                   style="-fx-background-color: #10b981;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                            
+                            <Button fx:id="btnDelete" text="Delete" 
+                                   onAction="#handleDelete"
+                                   style="-fx-background-color: #ef4444;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                        </HBox>
+                    </VBox>
+                    
+                    <!-- Table Card -->
+                    <VBox spacing="15" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white;
+                                 -fx-background-radius: 15;
+                                 -fx-padding: 25;
+                                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 12, 0, 0, 4);">
+                        
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Your Schedule" 
+                                   style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="btnToggleStatus" text="Toggle Status" 
+                                   onAction="#handleToggleStatus"
+                                   style="-fx-background-color: #6366f1;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 8 16;
+                                          -fx-background-radius: 8;"/>
+                        </HBox>
+                        
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Filter by Date:" style="-fx-text-fill: #666;"/>
+                            <DatePicker fx:id="dpFilterDate" 
+                                       style="-fx-background-radius: 6;"/>
+                            <CheckBox fx:id="chkShowCompleted" text="Show Completed"
+                                     style="-fx-text-fill: #666;"/>
+                        </HBox>
+                        
+                        <TableView fx:id="tblSchedule" prefHeight="400">
+                            <columns>
+                                <TableColumn fx:id="colJudul" text="Title" prefWidth="150"/>
+                                <TableColumn fx:id="colWaktuMulai" text="Start Time" prefWidth="150"/>
+                                <TableColumn fx:id="colWaktuSelesai" text="End Time" prefWidth="150"/>
+                                <TableColumn fx:id="colStatus" text="Status" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                    
+                </HBox>
+                
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

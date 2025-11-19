@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.TargetController"
+            style="-fx-background-color: linear-gradient(to bottom right, #eef5ff, #ffffff);">
+
+    <!-- SIDEBAR (same as Dashboard) -->
+    <left>
+        <VBox spacing="0" prefWidth="250" 
+              style="-fx-background-color: white; 
+                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0, 2, 0);">
+            
+            <!-- Logo Section -->
+            <VBox alignment="CENTER" spacing="10" style="-fx-padding: 30 20 20 20;">
+                <ImageView fitWidth="60" preserveRatio="true">
+                    <Image url="@../img/logo-proxivity.png"/>
+                </ImageView>
+                <Label text="Proxivity" 
+                       style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                <Label text="Track your health, one day at a time." 
+                       style="-fx-font-size: 11; -fx-text-fill: #666; -fx-text-alignment: center;"/>
+            </VBox>
+            
+            <Separator/>
+            
+            <!-- Navigation Menu -->
+            <VBox spacing="0" style="-fx-padding: 20 10;">
+                
+                <Button text="Dashboard" onAction="#goToDashboard"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Profile" onAction="#goToProfile"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Calories" onAction="#goToCalories"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="Activities" onAction="#goToActivities"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <!-- Target - Active -->
+                <Button text="Target" onAction="#goToTarget"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #e3f2fd; 
+                               -fx-text-fill: #1f7bff;
+                               -fx-font-weight: bold;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;
+                               -fx-background-radius: 8;
+                               -fx-border-color: #1f7bff;
+                               -fx-border-width: 0 0 0 3;
+                               -fx-border-radius: 8;"/>
+                
+                <Button text="Reports" onAction="#goToReports"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+                
+                <Button text="To-Do List" onAction="#goToTodo"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: #666;
+                               -fx-padding: 12 20;
+                               -fx-alignment: center-left;"/>
+            </VBox>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <!-- Logout Button -->
+            <VBox style="-fx-padding: 20;">
+                <Button text="Logout" onAction="#handleLogout"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #ffebee; 
+                               -fx-text-fill: #d32f2f;
+                               -fx-padding: 12 20;
+                               -fx-background-radius: 8;"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <VBox spacing="20" style="-fx-padding: 40;">
+                
+                <!-- Header -->
+                <VBox spacing="5">
+                    <Label text="Calorie Target Management" 
+                           style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                    <Label text="Set and track your daily calorie goals" 
+                           style="-fx-font-size: 14; -fx-text-fill: #666;"/>
+                </VBox>
+                
+                <!-- Current Target Card -->
+                <VBox spacing="15" 
+                      style="-fx-background-color: linear-gradient(to bottom right, #EAB308, #CA8A04);
+                             -fx-background-radius: 15;
+                             -fx-padding: 25;
+                             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 12, 0, 0, 4);">
+                    
+                    <Label fx:id="lblCurrentTarget" text="Current Target: 2000 kcal" 
+                           style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+                    
+                    <ProgressBar fx:id="progressTarget" progress="0.45" 
+                                prefWidth="400" prefHeight="15"
+                                style="-fx-accent: white;"/>
+                    
+                    <Label fx:id="lblProgress" text="44.8%" 
+                           style="-fx-text-fill: rgba(255,255,255,0.9); -fx-font-size: 16;"/>
+                </VBox>
+                
+                <HBox spacing="20">
+                    
+                    <!-- Form Card -->
+                    <VBox spacing="15" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color: white;
+                                 -fx-background-radius: 15;
+                                 -fx-padding: 25;
+                                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 12, 0, 0, 4);">
+                        
+                        <Label text="Create / Update Target" 
+                               style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                        
+                        <VBox spacing="5">
+                            <Label text="Target Calories (kcal)" style="-fx-text-fill: #444;"/>
+                            <TextField fx:id="txtTargetKcal" promptText="e.g., 2000"
+                                      style="-fx-background-radius: 6; -fx-padding: 8;"/>
+                        </VBox>
+                        
+                        <VBox spacing="5">
+                            <Label text="Start Date" style="-fx-text-fill: #444;"/>
+                            <DatePicker fx:id="dpStartDate" 
+                                       style="-fx-background-radius: 6;"/>
+                        </VBox>
+                        
+                        <VBox spacing="5">
+                            <Label text="End Date (Optional)" style="-fx-text-fill: #444;"/>
+                            <DatePicker fx:id="dpEndDate" 
+                                       style="-fx-background-radius: 6;"/>
+                        </VBox>
+                        
+                        <HBox spacing="10">
+                            <Button fx:id="btnCreateTarget" text="Create Target" 
+                                   onAction="#handleCreateTarget"
+                                   style="-fx-background-color: #1f7bff;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                            
+                            <Button fx:id="btnUpdateTarget" text="Update" 
+                                   onAction="#handleUpdateTarget"
+                                   style="-fx-background-color: #10b981;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                            
+                            <Button fx:id="btnDeleteTarget" text="Delete" 
+                                   onAction="#handleDeleteTarget"
+                                   style="-fx-background-color: #ef4444;
+                                          -fx-text-fill: white;
+                                          -fx-padding: 10 20;
+                                          -fx-background-radius: 8;"/>
+                        </HBox>
+                    </VBox>
+                    
+                </HBox>
+                
+                <!-- Table Card -->
+                <VBox spacing="15" 
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 15;
+                             -fx-padding: 25;
+                             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 12, 0, 0, 4);">
+                    
+                    <Label text="Your Targets History" 
+                           style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #1f7bff;"/>
+                    
+                    <TableView fx:id="tblTargets" prefHeight="300">
+                        <columns>
+                            <TableColumn fx:id="colTargetKcal" text="Target (kcal)" prefWidth="150"/>
+                            <TableColumn fx:id="colStartDate" text="Start Date" prefWidth="150"/>
+                            <TableColumn fx:id="colEndDate" text="End Date" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+                
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
