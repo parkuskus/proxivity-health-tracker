@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.chart.*;
 import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import proxivity.dao.*;
 import proxivity.models.*;
 import proxivity.utils.SessionManager;
@@ -12,10 +11,12 @@ import proxivity.MainApp;
 
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.*;
 
 public class DashboardController implements Initializable {
     
+    // Stats Cards Labels
     @FXML private Label lblCaloriesIn;
     @FXML private Label lblCaloriesInDesc;
     @FXML private Label lblCaloriesOut;
@@ -24,6 +25,8 @@ public class DashboardController implements Initializable {
     @FXML private Label lblBMICategory;
     @FXML private Label lblTargetProgress;
     @FXML private Label lblTargetDesc;
+    
+    // Chart
     @FXML private LineChart<String, Number> chartCaloriesTrend;
     @FXML private CategoryAxis xAxis;
     @FXML private NumberAxis yAxis;
@@ -32,46 +35,59 @@ public class DashboardController implements Initializable {
     
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        userId = SessionManager.getCurrentUserId();
+        System.out.println("=== Dashboard Initialize START ===");
         
-        if (userId == -1) {
-            // Not logged in, redirect to login
-            MainApp.setRoot("LoginView");
-            return;
+        try {
+            userId = SessionManager.getCurrentUserId();
+            System.out.println("User ID: " + userId);
+            
+            if (userId == -1) {
+                System.out.println("Not logged in, redirecting...");
+                MainApp.setRoot("LoginView");
+                return;
+            }
+            
+            loadDashboardData();
+            System.out.println("=== Dashboard Initialize SUCCESS ===");
+            
+        } catch (Exception e) {
+            System.out.println("ERROR in Dashboard: " + e.getMessage());
+            e.printStackTrace();
         }
-        
-        loadDashboardData();
     }
     
     private void loadDashboardData() {
-        // Get user profile
+        // Get user profile for BMI
         UserProfile profile = ProfileDAO.getProfileByUserId(userId);
         
-        // Get today's food and activity entries
-        List<FoodEntry> foodEntries = DashboardDAO.getTodayFoodEntries(userId);
-        List<ActivityEntry> activityEntries = DashboardDAO.getTodayActivityEntries(userId);
+        // Get today's date
+        LocalDate today = LocalDate.now();
         
-        // Calculate totals
+        // Get food entries (Calories In) - UC01
+        List<FoodEntry> foodEntries = DashboardDAO.getTodayFoodEntries(userId);
         double totalCaloriesIn = foodEntries.stream()
                 .mapToDouble(FoodEntry::getCalories)
                 .sum();
         
+        // Get activity entries (Calories Out) - UC03
+        List<ActivityEntry> activityEntries = DashboardDAO.getTodayActivityEntries(userId);
         double totalCaloriesOut = activityEntries.stream()
                 .mapToDouble(ActivityEntry::getCaloriesBurned)
                 .sum();
         
+        // Get calorie target - UC01
         int calorieTarget = DashboardDAO.getCalorieTarget(userId);
         double targetProgress = (totalCaloriesIn / calorieTarget) * 100;
         
-        // Update UI - Card 1: Calories In
+        // Update Card 1: Calories In (Blue)
         lblCaloriesIn.setText(String.format("%.0f", totalCaloriesIn));
         lblCaloriesInDesc.setText("kcal consumed today");
         
-        // Update UI - Card 2: Calories Out
+        // Update Card 2: Calories Out (Orange)
         lblCaloriesOut.setText(String.format("%.0f", totalCaloriesOut));
         lblCaloriesOutDesc.setText("kcal burned today");
         
-        // Update UI - Card 3: BMI
+        // Update Card 3: BMI (Cyan) - UC02
         if (profile != null) {
             lblBMI.setText(String.format("%.1f", profile.getBmi()));
             lblBMICategory.setText(profile.getBmiCategory());
@@ -80,37 +96,47 @@ public class DashboardController implements Initializable {
             lblBMICategory.setText("No profile data");
         }
         
-        // Update UI - Card 4: Target Progress
+        // Update Card 4: Target Progress (Yellow) - UC01
         lblTargetProgress.setText(String.format("%.1f%%", targetProgress));
         lblTargetDesc.setText("of " + calorieTarget + " kcal target");
         
-        // Load chart data
+        // Load Chart - Last 7 days trend
         loadChartData();
     }
     
     private void loadChartData() {
-        // Mock data for last 7 days (replace with real data from database)
         XYChart.Series<String, Number> seriesIn = new XYChart.Series<>();
         seriesIn.setName("Calories In");
         
         XYChart.Series<String, Number> seriesOut = new XYChart.Series<>();
         seriesOut.setName("Calories Out");
         
-        // Sample data - last 7 days
-        String[] days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-        double[] caloriesIn = {1850, 2100, 1920, 2050, 1880, 2200, 895};
-        double[] caloriesOut = {450, 520, 380, 600, 420, 550, 700};
+        // Get last 7 days data
+        LocalDate today = LocalDate.now();
         
-        for (int i = 0; i < days.length; i++) {
-            seriesIn.getData().add(new XYChart.Data<>(days[i], caloriesIn[i]));
-            seriesOut.getData().add(new XYChart.Data<>(days[i], caloriesOut[i]));
+        for (int i = 6; i >= 0; i--) {
+            LocalDate date = today.minusDays(i);
+            String dayName = date.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
+            
+            // Get data for this date
+            List<FoodEntry> foods = DashboardDAO.getFoodEntriesByDate(userId, date);
+            List<ActivityEntry> activities = DashboardDAO.getActivityEntriesByDate(userId, date);
+            
+            double caloriesIn = foods.stream().mapToDouble(FoodEntry::getCalories).sum();
+            double caloriesOut = activities.stream().mapToDouble(ActivityEntry::getCaloriesBurned).sum();
+            
+            seriesIn.getData().add(new XYChart.Data<>(dayName, caloriesIn));
+            seriesOut.getData().add(new XYChart.Data<>(dayName, caloriesOut));
         }
         
         chartCaloriesTrend.getData().clear();
         chartCaloriesTrend.getData().addAll(seriesIn, seriesOut);
     }
     
-    // Navigation methods
+    // ==========================================
+    // NAVIGATION METHODS
+    // ==========================================
+    
     @FXML
     private void goToDashboard() {
         // Already on dashboard
