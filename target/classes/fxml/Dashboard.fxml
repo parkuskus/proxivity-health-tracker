@@ -2,203 +2,219 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.shape.*?>
 <?import javafx.geometry.*?>
 <?import javafx.scene.chart.*?>
-<?import javafx.scene.image.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="proxivity.controllers.DashboardController"
-            style="-fx-background-color: #f5f7fa;">
+            stylesheets="@../css/dashboard.css"
+            style="-fx-background-color: #fafafa;">
 
     <!-- SIDEBAR -->
     <left>
-        <VBox spacing="0" prefWidth="260" 
-              style="-fx-background-color: white; 
-                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 2, 0);">
+        <VBox spacing="0" prefWidth="280" styleClass="sidebar">
             
             <!-- Logo Section -->
-            <VBox alignment="CENTER" spacing="8" style="-fx-padding: 30 20;">
-                <ImageView fitWidth="50" preserveRatio="true">
-                    <Image url="@../img/logo-proxivity.png"/>
-                </ImageView>
-                <Label text="Proxivity" 
-                       style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2563eb;"/>
-                <Label text="Track your health, one day at a time." 
-                       style="-fx-font-size: 10; -fx-text-fill: #6b7280; 
-                              -fx-text-alignment: center; -fx-wrap-text: true;"/>
+            <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <!-- Logo Icon - Simple Arrow in Circle -->
+                    <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
+                        <Label text="→" style="-fx-text-fill: white; -fx-font-size: 22; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    </StackPane>
+                    <VBox spacing="0">
+                        <Label text="Proxivity" styleClass="logo-title"/>
+                        <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
+                    </VBox>
+                </HBox>
             </VBox>
             
-            <Separator style="-fx-padding: 0 10;"/>
+            <Separator style="-fx-padding: 0 20;"/>
             
             <!-- Navigation Menu -->
-            <VBox spacing="4" style="-fx-padding: 15 10;">
+            <VBox spacing="5" style="-fx-padding: 20 15;">
                 
                 <!-- Dashboard - Active -->
-                <Button text="Dashboard" onAction="#goToDashboard"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: #eff6ff; 
-                               -fx-text-fill: #2563eb;
-                               -fx-font-size: 13;
-                               -fx-font-weight: 600;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;
-                               -fx-border-color: transparent;
-                               -fx-border-width: 0 0 0 3;
-                               -fx-border-insets: 0 0 0 -10;"/>
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box,nav-button-active"
+                      onMouseClicked="#goToDashboard">
+                    <StackPane prefWidth="22" prefHeight="22">
+                        <VBox spacing="3" alignment="CENTER">
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon-fill-active" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                    <Label text="Dashboard" styleClass="nav-text-active"/>
+                </HBox>
                 
-                <Button text="Profile" onAction="#goToProfile"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- Profile -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToProfile">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="👤" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Profile" styleClass="nav-text"/>
+                </HBox>
                 
-                <Button text="Calories" onAction="#goToCalories"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- Calories -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToCalories">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="🍎" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Calories" styleClass="nav-text"/>
+                </HBox>
                 
-                <Button text="Activities" onAction="#goToActivities"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- Activities -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToActivities">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="⚡" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Activities" styleClass="nav-text"/>
+                </HBox>
                 
-                <Button text="Target" onAction="#goToTarget"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- Target -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTarget">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #9ca3af;"/>
+                    </StackPane>
+                    <Label text="Target" styleClass="nav-text"/>
+                </HBox>
                 
-                <Button text="Reports" onAction="#goToReports"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- Reports -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToReports">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="📊" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Reports" styleClass="nav-text"/>
+                </HBox>
                 
-                <Button text="To-Do List" onAction="#goToTodo"
-                        graphicTextGap="12" contentDisplay="LEFT"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: transparent; 
-                               -fx-text-fill: #6b7280;
-                               -fx-font-size: 13;
-                               -fx-padding: 10 15;
-                               -fx-alignment: center-left;
-                               -fx-background-radius: 6;"/>
+                <!-- To-Do List -->
+                <HBox spacing="14" alignment="CENTER_LEFT"
+                      styleClass="nav-button-box"
+                      onMouseClicked="#goToTodo">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #9ca3af; -fx-font-weight: bold;"/>
+                    </StackPane>
+                    <Label text="To-Do List" styleClass="nav-text"/>
+                </HBox>
             </VBox>
             
             <Region VBox.vgrow="ALWAYS"/>
             
             <!-- Logout Button -->
-            <VBox style="-fx-padding: 15;">
-                <Separator style="-fx-padding: 0 0 10 0;"/>
-                <Button text="Logout" onAction="#handleLogout"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: #fef2f2; 
-                               -fx-text-fill: #dc2626;
-                               -fx-font-size: 13;
-                               -fx-font-weight: 600;
-                               -fx-padding: 10 15;
-                               -fx-background-radius: 6;"/>
+            <VBox style="-fx-padding: 20;">
+                <Separator style="-fx-padding: 0 0 15 0;"/>
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button"
+                      onMouseClicked="#handleLogout">
+                    <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                </HBox>
             </VBox>
         </VBox>
     </left>
 
     <!-- MAIN CONTENT -->
     <center>
-        <ScrollPane fitToWidth="true" fitToHeight="true" 
-                    style="-fx-background-color: transparent; -fx-background: transparent;">
-            <VBox spacing="24" style="-fx-padding: 32;">
+        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="content-scroll">
+            <VBox spacing="28" style="-fx-padding: 40;">
                 
                 <!-- Header -->
-                <VBox spacing="4">
-                    <Label text="Dashboard" 
-                           style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
-                    <Label text="Overview of your daily health metrics" 
-                           style="-fx-font-size: 13; -fx-text-fill: #6b7280;"/>
+                <VBox spacing="6">
+                    <Label text="Dashboard" styleClass="page-title"/>
+                    <Label text="Overview of your daily health metrics" styleClass="page-subtitle"/>
                 </VBox>
                 
                 <!-- Stats Cards Grid -->
-                <GridPane hgap="20" vgap="20">
+                <GridPane hgap="24" vgap="24">
                     
                     <!-- Card 1: Calories In (Blue) -->
-                    <VBox spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                          style="-fx-background-color: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-                                 -fx-background-radius: 12;
-                                 -fx-padding: 20;
-                                 -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.25), 12, 0, 0, 4);">
-                        <Label text="Calories In" 
-                               style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12; -fx-font-weight: 500;"/>
-                        <Label fx:id="lblCaloriesIn" text="895" 
-                               style="-fx-text-fill: white; -fx-font-size: 32; -fx-font-weight: bold;"/>
-                        <Label fx:id="lblCaloriesInDesc" text="kcal consumed today" 
-                               style="-fx-text-fill: rgba(255,255,255,0.75); -fx-font-size: 11;"/>
-                    </VBox>
+                    <StackPane GridPane.columnIndex="0" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-blue">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Calories In" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Label text="↗" style="-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblCaloriesIn" text="0" styleClass="card-value"/>
+                            <Label fx:id="lblCaloriesInDesc" text="kcal consumed today" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
                     
                     <!-- Card 2: Calories Out (Orange) -->
-                    <VBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0"
-                          style="-fx-background-color: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-                                 -fx-background-radius: 12;
-                                 -fx-padding: 20;
-                                 -fx-effect: dropshadow(gaussian, rgba(249,115,22,0.25), 12, 0, 0, 4);">
-                        <Label text="Calories Out" 
-                               style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12; -fx-font-weight: 500;"/>
-                        <Label fx:id="lblCaloriesOut" text="700" 
-                               style="-fx-text-fill: white; -fx-font-size: 32; -fx-font-weight: bold;"/>
-                        <Label fx:id="lblCaloriesOutDesc" text="kcal burned today" 
-                               style="-fx-text-fill: rgba(255,255,255,0.75); -fx-font-size: 11;"/>
-                    </VBox>
+                    <StackPane GridPane.columnIndex="1" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-orange">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Calories Out" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Label text="↘" style="-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblCaloriesOut" text="0" styleClass="card-value"/>
+                            <Label fx:id="lblCaloriesOutDesc" text="kcal burned today" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
                     
                     <!-- Card 3: BMI (Cyan) -->
-                    <VBox spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="0"
-                          style="-fx-background-color: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
-                                 -fx-background-radius: 12;
-                                 -fx-padding: 20;
-                                 -fx-effect: dropshadow(gaussian, rgba(6,182,212,0.25), 12, 0, 0, 4);">
-                        <Label text="BMI" 
-                               style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12; -fx-font-weight: 500;"/>
-                        <Label fx:id="lblBMI" text="24.5" 
-                               style="-fx-text-fill: white; -fx-font-size: 32; -fx-font-weight: bold;"/>
-                        <Label fx:id="lblBMICategory" text="Normal" 
-                               style="-fx-text-fill: rgba(255,255,255,0.75); -fx-font-size: 11;"/>
-                    </VBox>
+                    <StackPane GridPane.columnIndex="2" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-cyan">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="BMI" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <StackPane>
+                                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5;"/>
+                                        <Circle radius="3.5" style="-fx-fill: white;"/>
+                                    </StackPane>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblBMI" text="N/A" styleClass="card-value"/>
+                            <Label fx:id="lblBMICategory" text="No profile data" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
                     
                     <!-- Card 4: Target Progress (Yellow) -->
-                    <VBox spacing="8" GridPane.columnIndex="3" GridPane.rowIndex="0"
-                          style="-fx-background-color: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-                                 -fx-background-radius: 12;
-                                 -fx-padding: 20;
-                                 -fx-effect: dropshadow(gaussian, rgba(234,179,8,0.25), 12, 0, 0, 4);">
-                        <Label text="Target Progress" 
-                               style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12; -fx-font-weight: 500;"/>
-                        <Label fx:id="lblTargetProgress" text="44.8%" 
-                               style="-fx-text-fill: white; -fx-font-size: 32; -fx-font-weight: bold;"/>
-                        <Label fx:id="lblTargetDesc" text="of 2000 kcal target" 
-                               style="-fx-text-fill: rgba(255,255,255,0.75); -fx-font-size: 11;"/>
-                    </VBox>
+                    <StackPane GridPane.columnIndex="3" GridPane.rowIndex="0"
+                               styleClass="stat-card,card-yellow">
+                        <VBox spacing="6" alignment="TOP_LEFT">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Target Progress" styleClass="card-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane styleClass="card-icon-bg">
+                                    <Circle radius="10" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5; -fx-stroke-dash-array: 20 8;"/>
+                                </StackPane>
+                            </HBox>
+                            <Region prefHeight="8"/>
+                            <Label fx:id="lblTargetProgress" text="0.0%" styleClass="card-value"/>
+                            <Label fx:id="lblTargetDesc" text="of 2000 kcal target" styleClass="card-desc"/>
+                        </VBox>
+                    </StackPane>
                     
                     <columnConstraints>
                         <ColumnConstraints percentWidth="25"/>
@@ -209,31 +225,19 @@
                 </GridPane>
                 
                 <!-- Chart Card -->
-                <VBox spacing="16" 
-                      style="-fx-background-color: white;
-                             -fx-background-radius: 12;
-                             -fx-padding: 24;
-                             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 10, 0, 0, 2);">
-                    
-                    <VBox spacing="2">
-                        <Label text="Daily Calorie Trend" 
-                               style="-fx-font-size: 16; -fx-font-weight: 600; -fx-text-fill: #111827;"/>
-                        <Label text="Last 7 days overview" 
-                               style="-fx-font-size: 12; -fx-text-fill: #6b7280;"/>
+                <VBox spacing="18" styleClass="chart-card">
+                    <VBox spacing="4">
+                        <Label text="Daily Calorie Trend" styleClass="chart-title"/>
+                        <Label text="Last 7 days overview" styleClass="chart-subtitle"/>
                     </VBox>
                     
                     <LineChart fx:id="chartCaloriesTrend" legendVisible="true" 
-                               prefHeight="300" animated="false"
-                               style="-fx-padding: 10 0 0 0;">
+                               prefHeight="320" animated="false">
                         <xAxis>
-                            <CategoryAxis fx:id="xAxis" side="BOTTOM" 
-                                          tickLabelFill="#6b7280" 
-                                          style="-fx-font-size: 11;"/>
+                            <CategoryAxis fx:id="xAxis" side="BOTTOM"/>
                         </xAxis>
                         <yAxis>
-                            <NumberAxis fx:id="yAxis" side="LEFT" 
-                                        tickLabelFill="#6b7280"
-                                        style="-fx-font-size: 11;"/>
+                            <NumberAxis fx:id="yAxis" side="LEFT"/>
                         </yAxis>
                     </LineChart>
                 </VBox>
