@@ -214,7 +214,7 @@ public class TodoController implements Initializable {
 
     @FXML
     private void goToDashboard() {
-        MainApp.setRoot("DashboardView");
+        MainApp.setRoot("Dashboard");
     }
 
     @FXML

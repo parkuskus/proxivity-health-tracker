@@ -5,6 +5,7 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.geometry.*?>
 <?import javafx.scene.chart.*?>
+<?import javafx.scene.image.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -19,10 +20,9 @@
             <!-- Logo Section -->
             <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
                 <HBox spacing="14" alignment="CENTER_LEFT">
-                    <!-- Logo Icon - Simple Arrow in Circle -->
-                    <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
-                        <Label text="→" style="-fx-text-fill: white; -fx-font-size: 22; -fx-font-weight: bold; -fx-rotate: -45;"/>
-                    </StackPane>
+                    <ImageView fitWidth="42" preserveRatio="true">
+                        <Image url="@../img/logo-proxivity.png"/>
+                    </ImageView>
                     <VBox spacing="0">
                         <Label text="Proxivity" styleClass="logo-title"/>
                         <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
@@ -89,9 +89,9 @@
                       styleClass="nav-button-box"
                       onMouseClicked="#goToTarget">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2.5;"/>
-                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2;"/>
-                        <Circle radius="1.5" style="-fx-fill: #9ca3af;"/>
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #111827;"/>
                     </StackPane>
                     <Label text="Target" styleClass="nav-text"/>
                 </HBox>
@@ -111,7 +111,7 @@
                       styleClass="nav-button-box"
                       onMouseClicked="#goToTodo">
                     <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #9ca3af; -fx-font-weight: bold;"/>
+                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #111827; -fx-font-weight: bold;"/>
                     </StackPane>
                     <Label text="To-Do List" styleClass="nav-text"/>
                 </HBox>
