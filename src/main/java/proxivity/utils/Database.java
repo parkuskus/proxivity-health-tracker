@@ -75,6 +75,43 @@ public class Database {
                 );
             """);
 
+            // CALORIE TARGETS (for I-06)
+            stmt.execute("""
+                CREATE TABLE IF NOT EXISTS calorie_targets (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    target_kcal REAL NOT NULL,
+                    start_date TEXT NOT NULL,
+                    end_date TEXT,
+                    FOREIGN KEY(user_id) REFERENCES users(id)
+                );
+            """);
+
+            // USER SETTINGS (if not exists - stores current active target)
+            stmt.execute("""
+                CREATE TABLE IF NOT EXISTS user_settings (
+                    user_id INTEGER PRIMARY KEY,
+                    calorie_target INTEGER DEFAULT 2000,
+                    FOREIGN KEY(user_id) REFERENCES users(id)
+                );
+            """);
+
+            // SCHEDULE ITEMS (for I-08)
+            stmt.execute("""
+                CREATE TABLE IF NOT EXISTS schedule_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    judul TEXT NOT NULL,
+                    deskripsi TEXT,
+                    waktu_mulai TEXT NOT NULL,
+                    waktu_selesai TEXT,
+                    prioritas INTEGER DEFAULT 1,
+                    status INTEGER DEFAULT 0,
+                    FOREIGN KEY(user_id) REFERENCES users(id)
+                );
+            """);
+
+
             System.out.println("Database initialized!");
 
         } catch (Exception e) {

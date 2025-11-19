@@ -1,7 +1,13 @@
+proxivity\dao\DashboardDAO.class
+proxivity\dao\ProfileDAO.class
+proxivity\utils\Database.class
+proxivity\utils\SessionManager.class
+proxivity\models\UserProfile.class
+proxivity\dao\UserDAO.class
+proxivity\models\ActivityEntry.class
 proxivity\controllers\DashboardController.class
 proxivity\MainApp.class
-proxivity\utils\Database.class
 proxivity\controllers\LoginController.class
-proxivity\dao\UserDAO.class
+proxivity\models\FoodEntry.class
 proxivity\models\User.class
 proxivity\controllers\RegisterController.class

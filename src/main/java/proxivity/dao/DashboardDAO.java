@@ -107,4 +107,41 @@ public class DashboardDAO {
         }
         return 2000; // Default
     }
+
+    // Get total calories IN for a specific date
+    public static double getTotalCaloriesIn(int userId, LocalDate date) {
+        String sql = "SELECT SUM(calories) FROM daily_logs " +
+                    "WHERE user_id = ? AND date = ? AND food_id IS NOT NULL";
+        try (Connection conn = Database.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setString(2, date.toString());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Error getting total calories in: " + e.getMessage());
+        }
+        return 0.0;
+    }
+
+    // Get total calories OUT (burned) for a specific date
+    public static double getTotalCaloriesOut(int userId, LocalDate date) {
+        String sql = "SELECT SUM(calories) FROM daily_logs " +
+                    "WHERE user_id = ? AND date = ? AND activity_id IS NOT NULL";
+        try (Connection conn = Database.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setString(2, date.toString());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Error getting total calories out: " + e.getMessage());
+        }
+        return 0.0;
+    }
+
 }

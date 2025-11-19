@@ -45,3 +45,26 @@ CREATE TABLE IF NOT EXISTS daily_logs (
     FOREIGN KEY(food_id) REFERENCES foods(id),
     FOREIGN KEY(activity_id) REFERENCES activities(id)
 );
+
+-- CALORIE TARGETS (for I-06)
+CREATE TABLE IF NOT EXISTS calorie_targets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    target_kcal REAL NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+-- SCHEDULE ITEMS (for I-08 TO DO LIST)
+CREATE TABLE IF NOT EXISTS schedule_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    judul TEXT NOT NULL,
+    deskripsi TEXT,
+    waktu_mulai TEXT NOT NULL,
+    waktu_selesai TEXT,
+    prioritas INTEGER DEFAULT 1,
+    status INTEGER DEFAULT 0,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
