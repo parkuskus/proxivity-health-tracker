@@ -283,3 +283,47 @@
     -fx-font-size: 13px;
     -fx-font-weight: 500;
 }
+
+/* ========================================
+   BMI CARD COLORS (Dynamic)
+   ======================================== */
+
+/* Green - Normal */
+.bmi-card-green {
+    -fx-background-color: #10b981;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(16,185,129,0.3), 18, 0, 0, 6);
+}
+
+/* Orange - Overweight */
+.bmi-card-orange {
+    -fx-background-color: #f97316;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(249,115,22,0.3), 18, 0, 0, 6);
+}
+
+/* Yellow - Underweight */
+.bmi-card-yellow {
+    -fx-background-color: #eab308;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(234,179,8,0.3), 18, 0, 0, 6);
+}
+
+/* Red - Obese */
+.bmi-card-red {
+    -fx-background-color: #ef4444;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(239,68,68,0.3), 18, 0, 0, 6);
+}
+
+/* Gray - No Data */
+.bmi-card-gray {
+    -fx-background-color: #6b7280;
+    -fx-background-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(107,114,128,0.3), 18, 0, 0, 6);
+}

@@ -11,11 +11,10 @@
             stylesheets="@../css/profile.css"
             style="-fx-background-color: #fafafa;">
 
-    <!-- SIDEBAR (Same as Dashboard) -->
+    <!-- SIDEBAR (Same as before) -->
     <left>
         <VBox spacing="0" prefWidth="280" styleClass="sidebar">
             
-            <!-- Logo Section -->
             <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
                 <HBox spacing="14" alignment="CENTER_LEFT">
                     <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
@@ -30,9 +29,7 @@
             
             <Separator style="-fx-padding: 0 20;"/>
             
-            <!-- Navigation Menu -->
             <VBox spacing="5" style="-fx-padding: 20 15;">
-                
                 <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToDashboard">
                     <StackPane prefWidth="22" prefHeight="22">
                         <VBox spacing="3" alignment="CENTER">
@@ -117,13 +114,12 @@
                     <Label text="Manage your personal information" styleClass="page-subtitle"/>
                 </VBox>
                 
-                <!-- 2 Column Layout: Form + BMI Card -->
+                <!-- 2 Column Layout -->
                 <HBox spacing="24" alignment="TOP_LEFT">
                     
                     <!-- LEFT: Form Card -->
                     <VBox spacing="24" styleClass="form-card" HBox.hgrow="ALWAYS">
                         
-                        <!-- Header with Icon -->
                         <HBox spacing="12" alignment="CENTER_LEFT">
                             <StackPane styleClass="section-icon-bg">
                                 <Label text="👤" style="-fx-font-size: 20;"/>
@@ -131,13 +127,11 @@
                             <Label text="Personal Information" styleClass="section-title"/>
                         </HBox>
                         
-                        <!-- Name Field -->
                         <VBox spacing="8">
                             <Label text="Full Name" styleClass="field-label"/>
                             <TextField fx:id="txtNama" promptText="Enter your name" styleClass="input-field"/>
                         </VBox>
                         
-                        <!-- Age & Gender Row -->
                         <HBox spacing="20">
                             <VBox spacing="8" HBox.hgrow="ALWAYS">
                                 <Label text="Age" styleClass="field-label"/>
@@ -149,7 +143,6 @@
                             </VBox>
                         </HBox>
                         
-                        <!-- Height & Weight Row -->
                         <HBox spacing="20">
                             <VBox spacing="8" HBox.hgrow="ALWAYS">
                                 <Label text="Height (cm)" styleClass="field-label"/>
@@ -161,41 +154,73 @@
                             </VBox>
                         </HBox>
                         
-                        <!-- Messages -->
                         <VBox spacing="10">
                             <Label fx:id="lblErrorMessage" styleClass="error-message" visible="false" wrapText="true"/>
                             <Label fx:id="lblSuccessMessage" styleClass="success-message" visible="false" wrapText="true"/>
                         </VBox>
                         
-                        <!-- Buttons Row -->
                         <HBox spacing="12">
                             <Button text="💾  Save Profile" onAction="#handleSaveProfile" styleClass="btn-primary"/>
-                            <Button text="🧮  Calculate BMI" onAction="#calculateAndDisplayBMI" styleClass="btn-secondary"/>
+                            <Button onAction="#handleCalculateBMI" styleClass="btn-secondary">
+                                <graphic>
+                                    <HBox spacing="8" alignment="CENTER">
+                                        <StackPane prefWidth="18" prefHeight="18">
+                                            <Rectangle width="14" height="16" style="-fx-fill: transparent; -fx-stroke: #3b82f6; -fx-stroke-width: 2; -fx-arc-width: 3; -fx-arc-height: 3;"/>
+                                            <VBox spacing="1" alignment="CENTER" translateY="1">
+                                                <HBox spacing="1">
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                </HBox>
+                                                <HBox spacing="1">
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                </HBox>
+                                            </VBox>
+                                        </StackPane>
+                                        <Label text="Calculate BMI" style="-fx-text-fill: #3b82f6; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                                    </HBox>
+                                </graphic>
+                            </Button>
                         </HBox>
                         
                     </VBox>
                     
-                    <!-- RIGHT: BMI Card (Green) -->
-                    <VBox spacing="20" styleClass="bmi-card-green" prefWidth="380" maxWidth="380">
+                    <!-- RIGHT: BMI Card (Dynamic Color) -->
+                    <VBox fx:id="bmiCard" spacing="20" styleClass="bmi-card-green" prefWidth="380" maxWidth="380">
                         
-                        <!-- Icon -->
+                        <!-- Calculator Icon -->
                         <StackPane styleClass="bmi-icon-bg">
-                            <Label text="🧮" style="-fx-font-size: 32;"/>
+                            <VBox spacing="2" alignment="CENTER">
+                                <Rectangle width="32" height="38" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5; -fx-arc-width: 6; -fx-arc-height: 6;"/>
+                                <VBox spacing="2" alignment="CENTER" translateY="-32">
+                                    <Rectangle width="24" height="8" style="-fx-fill: white;" arcWidth="2" arcHeight="2"/>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
                         </StackPane>
                         
-                        <!-- BMI Title -->
                         <Label text="Your BMI" styleClass="bmi-card-title"/>
+                        <Label fx:id="lblBMI" text="--" styleClass="bmi-value-large"/>
+                        <Label fx:id="lblBMICategory" text="No Data" styleClass="bmi-badge"/>
                         
-                        <!-- BMI Value -->
-                        <Label fx:id="lblBMI" text="24.5" styleClass="bmi-value-large"/>
-                        
-                        <!-- BMI Category Badge -->
-                        <Label fx:id="lblBMICategory" text="Normal" styleClass="bmi-badge"/>
-                        
-                        <!-- Spacer -->
                         <Region prefHeight="10"/>
                         
-                        <!-- BMI Categories Info -->
                         <VBox spacing="12" styleClass="bmi-info-section">
                             <Label text="BMI Categories:" styleClass="bmi-info-title"/>
                             
@@ -220,10 +245,9 @@
                             <HBox spacing="8" alignment="CENTER_LEFT">
                                 <Label text="Obese" styleClass="bmi-info-label"/>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <Label text="≥ 30" styleClass="bmi-info-value"/>
+                                <Label text="&#8805; 30" styleClass="bmi-info-value"/>
                             </HBox>
                         </VBox>
-
                         
                     </VBox>
                     
