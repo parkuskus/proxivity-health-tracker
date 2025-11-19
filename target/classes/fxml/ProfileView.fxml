@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.ProfileController"
+            stylesheets="@../css/profile.css"
+            style="-fx-background-color: #fafafa;">
+
+    <!-- SIDEBAR (Same as before) -->
+    <left>
+        <VBox spacing="0" prefWidth="280" styleClass="sidebar">
+            
+            <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <StackPane prefWidth="42" prefHeight="42" styleClass="logo-icon">
+                        <Label text="→" style="-fx-text-fill: white; -fx-font-size: 22; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    </StackPane>
+                    <VBox spacing="0">
+                        <Label text="Proxivity" styleClass="logo-title"/>
+                        <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+            
+            <Separator style="-fx-padding: 0 20;"/>
+            
+            <VBox spacing="5" style="-fx-padding: 20 15;">
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToDashboard">
+                    <StackPane prefWidth="22" prefHeight="22">
+                        <VBox spacing="3" alignment="CENTER">
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                    <Label text="Dashboard" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box,nav-button-active" onMouseClicked="#goToProfile">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="👤" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Profile" styleClass="nav-text-active"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToCalories">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="🍎" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Calories" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToActivities">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="⚡" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Activities" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTarget">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #9ca3af; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #9ca3af;"/>
+                    </StackPane>
+                    <Label text="Target" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToReports">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="📊" style="-fx-font-size: 18;"/>
+                    </StackPane>
+                    <Label text="Reports" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTodo">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="✓" style="-fx-font-size: 18; -fx-text-fill: #9ca3af; -fx-font-weight: bold;"/>
+                    </StackPane>
+                    <Label text="To-Do List" styleClass="nav-text"/>
+                </HBox>
+            </VBox>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <VBox style="-fx-padding: 20;">
+                <Separator style="-fx-padding: 0 0 15 0;"/>
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button" onMouseClicked="#handleLogout">
+                    <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="content-scroll">
+            <VBox spacing="28" style="-fx-padding: 40;">
+                
+                <!-- Header -->
+                <VBox spacing="6">
+                    <Label text="Profile" styleClass="page-title"/>
+                    <Label text="Manage your personal information" styleClass="page-subtitle"/>
+                </VBox>
+                
+                <!-- 2 Column Layout -->
+                <HBox spacing="24" alignment="TOP_LEFT">
+                    
+                    <!-- LEFT: Form Card -->
+                    <VBox spacing="24" styleClass="form-card" HBox.hgrow="ALWAYS">
+                        
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <StackPane styleClass="section-icon-bg">
+                                <Label text="👤" style="-fx-font-size: 20;"/>
+                            </StackPane>
+                            <Label text="Personal Information" styleClass="section-title"/>
+                        </HBox>
+                        
+                        <VBox spacing="8">
+                            <Label text="Full Name" styleClass="field-label"/>
+                            <TextField fx:id="txtNama" promptText="Enter your name" styleClass="input-field"/>
+                        </VBox>
+                        
+                        <HBox spacing="20">
+                            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                <Label text="Age" styleClass="field-label"/>
+                                <TextField fx:id="txtUsia" promptText="30" styleClass="input-field"/>
+                            </VBox>
+                            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                <Label text="Gender" styleClass="field-label"/>
+                                <ComboBox fx:id="cbGender" promptText="Male" styleClass="combo-box-custom" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                        
+                        <HBox spacing="20">
+                            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                <Label text="Height (cm)" styleClass="field-label"/>
+                                <TextField fx:id="txtTinggi" promptText="175" styleClass="input-field"/>
+                            </VBox>
+                            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                <Label text="Weight (kg)" styleClass="field-label"/>
+                                <TextField fx:id="txtBerat" promptText="75" styleClass="input-field"/>
+                            </VBox>
+                        </HBox>
+                        
+                        <VBox spacing="10">
+                            <Label fx:id="lblErrorMessage" styleClass="error-message" visible="false" wrapText="true"/>
+                            <Label fx:id="lblSuccessMessage" styleClass="success-message" visible="false" wrapText="true"/>
+                        </VBox>
+                        
+                        <HBox spacing="12">
+                            <Button text="💾  Save Profile" onAction="#handleSaveProfile" styleClass="btn-primary"/>
+                            <Button onAction="#handleCalculateBMI" styleClass="btn-secondary">
+                                <graphic>
+                                    <HBox spacing="8" alignment="CENTER">
+                                        <StackPane prefWidth="18" prefHeight="18">
+                                            <Rectangle width="14" height="16" style="-fx-fill: transparent; -fx-stroke: #3b82f6; -fx-stroke-width: 2; -fx-arc-width: 3; -fx-arc-height: 3;"/>
+                                            <VBox spacing="1" alignment="CENTER" translateY="1">
+                                                <HBox spacing="1">
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                </HBox>
+                                                <HBox spacing="1">
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                </HBox>
+                                            </VBox>
+                                        </StackPane>
+                                        <Label text="Calculate BMI" style="-fx-text-fill: #3b82f6; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                                    </HBox>
+                                </graphic>
+                            </Button>
+                        </HBox>
+                        
+                    </VBox>
+                    
+                    <!-- RIGHT: BMI Card (Dynamic Color) -->
+                    <VBox fx:id="bmiCard" spacing="20" styleClass="bmi-card-green" prefWidth="380" maxWidth="380">
+                        
+                        <!-- Calculator Icon -->
+                        <StackPane styleClass="bmi-icon-bg">
+                            <VBox spacing="2" alignment="CENTER">
+                                <Rectangle width="32" height="38" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5; -fx-arc-width: 6; -fx-arc-height: 6;"/>
+                                <VBox spacing="2" alignment="CENTER" translateY="-32">
+                                    <Rectangle width="24" height="8" style="-fx-fill: white;" arcWidth="2" arcHeight="2"/>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                    <HBox spacing="2" alignment="CENTER">
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </StackPane>
+                        
+                        <Label text="Your BMI" styleClass="bmi-card-title"/>
+                        <Label fx:id="lblBMI" text="--" styleClass="bmi-value-large"/>
+                        <Label fx:id="lblBMICategory" text="No Data" styleClass="bmi-badge"/>
+                        
+                        <Region prefHeight="10"/>
+                        
+                        <VBox spacing="12" styleClass="bmi-info-section">
+                            <Label text="BMI Categories:" styleClass="bmi-info-title"/>
+                            
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label text="Underweight" styleClass="bmi-info-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="&lt; 18.5" styleClass="bmi-info-value"/>
+                            </HBox>
+                            
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label text="Normal" styleClass="bmi-info-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="18.5 - 24.9" styleClass="bmi-info-value"/>
+                            </HBox>
+                            
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label text="Overweight" styleClass="bmi-info-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="25 - 29.9" styleClass="bmi-info-value"/>
+                            </HBox>
+                            
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label text="Obese" styleClass="bmi-info-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="&#8805; 30" styleClass="bmi-info-value"/>
+                            </HBox>
+                        </VBox>
+                        
+                    </VBox>
+                    
+                </HBox>
+                
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

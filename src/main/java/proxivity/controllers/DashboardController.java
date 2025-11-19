@@ -144,6 +144,7 @@ public class DashboardController implements Initializable {
     
     @FXML
     private void goToProfile() {
+        System.out.println("DEBUG: goToProfile() called");
         MainApp.setRoot("ProfileView");
     }
     
