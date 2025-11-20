@@ -75,11 +75,39 @@ public class Database {
                 );
             """);
 
-            // If an older DB exists without the `calories` column, try to add it safely
+            // If an older DB exists without certain columns, try to add them safely
             try {
                 stmt.execute("ALTER TABLE daily_logs ADD COLUMN calories REAL DEFAULT 0;");
             } catch (Exception ignore) {
                 // Column probably already exists — ignore
+            }
+
+            // Ensure an `amount` column exists (used by DAOs as servings/minutes)
+            try {
+                stmt.execute("ALTER TABLE daily_logs ADD COLUMN amount REAL DEFAULT 0;");
+            } catch (Exception ignore) {
+                // already present
+            }
+
+            // Ensure a created_at timestamp is available for ordering
+            try {
+                stmt.execute("ALTER TABLE daily_logs ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;");
+            } catch (Exception ignore) {
+                // already present
+            }
+
+            // If older columns like `servings` or `duration_minutes` exist, copy their values into `amount`
+            try {
+                // Copy servings -> amount where amount is zero or null
+                stmt.execute("UPDATE daily_logs SET amount = servings WHERE (amount IS NULL OR amount = 0) AND typeof(servings) IN ('real','integer');");
+            } catch (Exception ignore) {
+                // ignore if servings doesn't exist
+            }
+            try {
+                // Copy duration_minutes -> amount for activity entries
+                stmt.execute("UPDATE daily_logs SET amount = duration_minutes WHERE (amount IS NULL OR amount = 0) AND typeof(duration_minutes) IN ('real','integer');");
+            } catch (Exception ignore) {
+                // ignore if duration_minutes doesn't exist
             }
 
             // CALORIE TARGETS (for I-06)
