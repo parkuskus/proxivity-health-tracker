@@ -4,11 +4,16 @@
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
 <?import javafx.scene.image.*?>
+<?import java.net.*?>
 
 <StackPane xmlns="http://javafx.com/javafx"
-           xmlns:fx="http://javafx.com/fxml"
-           fx:controller="proxivity.controllers.RegisterController"
-           style="-fx-background-color: linear-gradient(to bottom, #eef5ff, #dce9ff);">
+                 xmlns:fx="http://javafx.com/fxml"
+                 fx:controller="proxivity.controllers.RegisterController"
+                 style="-fx-background-color: linear-gradient(to bottom, #eef5ff, #dce9ff);">
+
+       <stylesheets>
+              <URL value="@../css/dashboard.css" />
+       </stylesheets>
 
     <VBox alignment="CENTER" spacing="20" maxWidth="420"
           style="-fx-background-color: white; -fx-padding: 40;
@@ -59,18 +64,9 @@
                text=""
                style="-fx-text-fill: red; -fx-font-size: 12;" />
 
-        <Button text="Create Account" onAction="#handleRegister"
-                style="-fx-background-color: #1f7bff; -fx-text-fill: white; 
-                       -fx-font-weight: bold; -fx-padding: 10;
-                       -fx-background-radius: 10;"/>
+       <Button text="Create Account" onAction="#handleRegister" styleClass="primary-button" />
 
-        <Button text="Back to Login" onAction="#goToLogin"
-                style="-fx-background-color: white;
-                       -fx-border-color: #1f7bff;
-                       -fx-text-fill: #1f7bff;
-                       -fx-padding: 8;
-                       -fx-background-radius: 10;
-                       -fx-border-radius: 10;"/>
+       <Button text="Back to Login" onAction="#goToLogin" styleClass="secondary-button" />
     </VBox>
 
 </StackPane>
