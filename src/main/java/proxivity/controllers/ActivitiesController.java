@@ -8,6 +8,7 @@ import proxivity.MainApp;
 import proxivity.dao.ActivitiesDAO;
 import proxivity.models.ActivityEntry;
 import proxivity.utils.SessionManager;
+import proxivity.utils.UIEventBus;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -199,6 +200,9 @@ public class ActivitiesController implements Initializable {
                 showAlert("Success", "Activity added successfully");
                 clearForm();
                 loadActivities();
+                // Notify other views (Dashboard/Reports) to refresh
+                UIEventBus.publish("entries_updated");
+                UIEventBus.publish("activities_changed");
             } else {
                 showAlert("Error", "Failed to add activity");
             }
@@ -211,6 +215,8 @@ public class ActivitiesController implements Initializable {
     private void handleDeleteActivity(ActivityEntry entry) {
         if (ActivitiesDAO.deleteActivity(entry.getId())) {
             loadActivities();
+            UIEventBus.publish("entries_updated");
+            UIEventBus.publish("activities_changed");
         } else {
             showAlert("Error", "Failed to delete activity");
         }

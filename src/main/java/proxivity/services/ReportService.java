@@ -26,23 +26,16 @@ public class ReportService {
         }
         report.setFoodEntries(foodEntries);
 
-        // Get activity entries (calories out)
-        // TODO: Implement activity entries retrieval when ActivityDAO is available
-        // For now, using empty list
-        List<ActivityEntry> activityEntries = new java.util.ArrayList<>();
+        // Get activity entries (calories out) using the same source as dashboard
+        List<ActivityEntry> activityEntries = DashboardDAO.getActivityEntriesByDate(userId, date);
         report.setActivityEntries(activityEntries);
 
-        // Calculate total calories in
-        int totalCaloriesIn = (int) foodEntries.stream()
-                .mapToDouble(FoodEntry::getCalories)
-                .sum();
-        report.setCaloriesIn(totalCaloriesIn);
+        // Use DAO helpers to calculate totals to keep behavior consistent
+        double totalCaloriesIn = DashboardDAO.getTotalCaloriesIn(userId, date);
+        double totalCaloriesOut = DashboardDAO.getTotalCaloriesOut(userId, date);
 
-        // Calculate total calories out
-        int totalCaloriesOut = (int) activityEntries.stream()
-                .mapToDouble(ActivityEntry::getCaloriesBurned)
-                .sum();
-        report.setCaloriesOut(totalCaloriesOut);
+        report.setCaloriesIn((int) totalCaloriesIn);
+        report.setCaloriesOut((int) totalCaloriesOut);
 
         // Get calorie target
         CalorieTarget target = TargetDAO.getActiveTarget(userId, date);
@@ -50,7 +43,7 @@ public class ReportService {
         report.setCalorieTarget(targetValue);
 
         // Calculate net calories
-        report.setNetCalories(totalCaloriesIn - totalCaloriesOut);
+        report.setNetCalories((int) (totalCaloriesIn - totalCaloriesOut));
 
         return report;
     }

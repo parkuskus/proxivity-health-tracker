@@ -80,14 +80,13 @@ public class DashboardDAO {
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
+                // Construct using ActivityEntry(id, userId, type, duration, caloriesBurned, date)
                 entries.add(new ActivityEntry(
                     rs.getInt("id"),
                     userId,
-                    rs.getString("name"),
-                    rs.getDouble("amount"),
-                    "activity", // type
-                    rs.getDouble("duration_minutes"),
-                    rs.getDouble("calories_burned"),
+                    rs.getString("name"),           // type/name
+                    rs.getDouble("amount"),         // duration (minutes)
+                    rs.getDouble("calories_burned"),// caloriesBurned
                     date
                 ));
             }

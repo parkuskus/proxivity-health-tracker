@@ -16,6 +16,8 @@ import proxivity.models.FoodEntry;
 import proxivity.services.ReportService;
 import proxivity.utils.PDFExporter;
 import proxivity.utils.SessionManager;
+import proxivity.utils.UIEventBus;
+import javafx.application.Platform;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,6 +25,7 @@ import java.util.List;
 public class ReportsController {
 
     @FXML private DatePicker reportDatePicker;
+    private UIEventBus.Listener uiListener;
 
     @FXML private Label lblSummaryDate;
     @FXML private Label lblCaloriesInValue;
@@ -51,6 +54,22 @@ public class ReportsController {
                 loadReportForDate(newVal);
             }
         });
+
+        // Register to receive updates when activities or calories change
+        uiListener = new UIEventBus.Listener() {
+            @Override
+            public void onEvent(String topic) {
+                if ("entries_updated".equals(topic) || "activities_changed".equals(topic) || "calories_changed".equals(topic)) {
+                    Platform.runLater(() -> loadReportForDate(reportDatePicker.getValue()));
+                }
+            }
+        };
+        UIEventBus.register(uiListener);
+    }
+
+    // Optional: call this if controller is ever disposed to avoid leaks
+    public void dispose() {
+        if (uiListener != null) UIEventBus.unregister(uiListener);
     }
 
     private void loadReportForDate(LocalDate date) {
