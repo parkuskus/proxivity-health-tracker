@@ -117,11 +117,6 @@
     -fx-cursor: default; /* disable pointer cursor */
 }
 
-/* Disable hover effect for Select Date header per user request */
-.select-date-box:hover {
-    -fx-effect: none;
-}
-
 .select-date-icon {
     -fx-background-color: #4169E1;
     -fx-background-radius: 12px;
@@ -203,13 +198,14 @@
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-padding: 10px;
-    -fx-cursor: hand;
+    -fx-cursor: default; /* not pushable */
     -fx-font-size: 14px;
     -fx-text-fill: #374151;
 }
 
 .calendar-date:hover {
-    -fx-background-color: #F3F4F6;
+    -fx-background-color: transparent; /* remove pushable hover */
+    -fx-effect: none;
 }
 
 .calendar-date-selected {
