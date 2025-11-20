@@ -36,6 +36,28 @@ public class DashboardDAO {
         } catch (Exception e) {
             System.out.println("Error getting food entries by date: " + e.getMessage());
         }
+        
+            // Also include free-text calorie_entries (quick logs)
+            String sql2 = "SELECT id, food_name, calories, entry_date FROM calorie_entries " +
+                          "WHERE user_id = ? AND entry_date = ? ORDER BY created_at DESC";
+            try (Connection conn = Database.getConnection();
+                 PreparedStatement ps2 = conn.prepareStatement(sql2)) {
+
+                ps2.setInt(1, userId);
+                ps2.setString(2, date.toString());
+                ResultSet rs2 = ps2.executeQuery();
+                while (rs2.next()) {
+                    entries.add(new FoodEntry(
+                        rs2.getInt("id"),
+                        userId,
+                        rs2.getString("food_name"),
+                        rs2.getDouble("calories"),
+                        date
+                    ));
+                }
+            } catch (Exception e) {
+                System.out.println("Error getting calorie_entries for date: " + e.getMessage());
+            }
         return entries;
     }
     
@@ -103,20 +125,32 @@ public class DashboardDAO {
 
     // Get total calories IN for a specific date
     public static double getTotalCaloriesIn(int userId, LocalDate date) {
-        String sql = "SELECT SUM(calories) FROM daily_logs " +
-                    "WHERE user_id = ? AND date = ? AND food_id IS NOT NULL";
+        double total = 0.0;
+        // Sum from daily_logs where food_id present
+        String dailySql = "SELECT SUM(calories) FROM daily_logs WHERE user_id = ? AND date = ? AND food_id IS NOT NULL";
         try (Connection conn = Database.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(dailySql)) {
             ps.setInt(1, userId);
             ps.setString(2, date.toString());
             ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getDouble(1);
-            }
+            if (rs.next()) total += rs.getDouble(1);
         } catch (Exception e) {
-            System.out.println("Error getting total calories in: " + e.getMessage());
+            System.out.println("Error getting total calories in (daily_logs): " + e.getMessage());
         }
-        return 0.0;
+
+        // Sum from calorie_entries quick logs
+        String quickSql = "SELECT SUM(calories) FROM calorie_entries WHERE user_id = ? AND entry_date = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps2 = conn.prepareStatement(quickSql)) {
+            ps2.setInt(1, userId);
+            ps2.setString(2, date.toString());
+            ResultSet rs2 = ps2.executeQuery();
+            if (rs2.next()) total += rs2.getDouble(1);
+        } catch (Exception e) {
+            System.out.println("Error getting total calories in (calorie_entries): " + e.getMessage());
+        }
+
+        return total;
     }
 
     // Get total calories OUT (burned) for a specific date

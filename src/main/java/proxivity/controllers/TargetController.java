@@ -9,6 +9,8 @@ import proxivity.dao.DashboardDAO;
 import proxivity.dao.TargetDAO;
 import proxivity.models.CalorieTarget;
 import proxivity.utils.SessionManager;
+import proxivity.utils.UIEventBus;
+import javafx.application.Platform;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -67,6 +69,13 @@ public class TargetController implements Initializable {
             // Load data if the table or labels exist
             if (tblTargets != null) loadTargets();
             updateCurrentTargetDisplay();
+
+            // Subscribe to calorie entry updates so the Target view stays in sync
+            UIEventBus.register(topic -> {
+                if ("calories_changed".equals(topic) || "entries_updated".equals(topic)) {
+                    Platform.runLater(this::updateCurrentTargetDisplay);
+                }
+            });
 
             // Table selection listener (only if table exists)
             if (tblTargets != null) {
