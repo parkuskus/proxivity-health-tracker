@@ -84,6 +84,7 @@ public class DashboardDAO {
                     rs.getInt("id"),
                     userId,
                     rs.getString("name"),
+                    "activity", // type
                     rs.getDouble("duration_minutes"),
                     rs.getDouble("calories_burned"),
                     date
