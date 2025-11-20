@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<?import java.net.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.ActivitiesController"
+            style="-fx-background-color: #fafafa;">
+
+    <stylesheets>
+        <URL value="@../css/dashboard.css"/>
+        <URL value="@../css/calories.css"/>
+        <URL value="@../css/activities.css"/>
+    </stylesheets>
+
+    <!-- SIDEBAR -->
+    <left>
+        <VBox spacing="0" prefWidth="280" styleClass="sidebar">
+            
+            <!-- Logo Section -->
+            <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="42" preserveRatio="true">
+                        <Image url="@../img/logo-proxivity.png"/>
+                    </ImageView>
+                    <VBox spacing="0">
+                        <Label text="Proxivity" styleClass="logo-title"/>
+                        <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+            
+            <Separator style="-fx-padding: 0 20;"/>
+            
+            <!-- Navigation Menu -->
+            <VBox spacing="5" style="-fx-padding: 20 15;">
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToDashboard">
+                    <StackPane prefWidth="22" prefHeight="22">
+                        <VBox spacing="3" alignment="CENTER">
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                            <HBox spacing="3">
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                    <Label text="Dashboard" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToProfile">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="👤" styleClass="nav-label-icon"/>
+                    </StackPane>
+                    <Label text="Profile" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToCalories">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="🍎" styleClass="nav-label-icon"/>
+                    </StackPane>
+                    <Label text="Calories" styleClass="nav-text"/>
+                </HBox>
+                
+                <!-- Activities - Active -->
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box,nav-button-active" onMouseClicked="#goToActivities">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="⚡" styleClass="nav-label-icon"/>
+                    </StackPane>
+                    <Label text="Activities" styleClass="nav-text-active"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTarget">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
+                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
+                        <Circle radius="1.5" style="-fx-fill: #111827;"/>
+                    </StackPane>
+                    <Label text="Target" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToReports">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="📊" styleClass="nav-label-icon"/>
+                    </StackPane>
+                    <Label text="Reports" styleClass="nav-text"/>
+                </HBox>
+                
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="nav-button-box" onMouseClicked="#goToTodo">
+                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                        <Label text="✓" styleClass="nav-label-icon"/>
+                    </StackPane>
+                    <Label text="To-Do List" styleClass="nav-text"/>
+                </HBox>
+            </VBox>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <!-- Logout Button -->
+            <VBox style="-fx-padding: 20;">
+                <Separator style="-fx-padding: 0 0 15 0;"/>
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button" onMouseClicked="#handleLogout">
+                    <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
+                    <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+            <VBox spacing="24" style="-fx-padding: 40;">
+                
+                <!-- Header -->
+                <VBox spacing="6">
+                    <Label text="Activity Tracker" styleClass="page-title"/>
+                    <Label text="Log your daily exercises and activities" styleClass="page-subtitle"/>
+                </VBox>
+                
+                <!-- Main Layout: Left Form + Right Summary -->
+                <HBox spacing="20" alignment="TOP_LEFT">
+                    
+                    <!-- LEFT SIDE: Log Activity Form -->
+                    <VBox spacing="20" prefWidth="420" maxWidth="420" styleClass="activity-form-card">
+                        
+                        <!-- Log Activity Header with Icon -->
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <StackPane styleClass="activity-icon-box" alignment="CENTER">
+                                <Label text="⚡" style="-fx-font-size: 24;"/>
+                            </StackPane>
+                            <Label text="Log Activity" styleClass="activity-section-title"/>
+                        </HBox>
+                        
+                        <!-- Activity Type Dropdown -->
+                        <VBox spacing="8">
+                            <Label text="Activity Type" styleClass="activity-field-label"/>
+                            <ComboBox fx:id="cbActivityType" promptText="Select activity" 
+                                     maxWidth="Infinity" styleClass="activity-combo-box"/>
+                        </VBox>
+                        
+                        <!-- Duration Input -->
+                        <VBox spacing="8">
+                            <Label text="Duration (minutes)" styleClass="activity-field-label"/>
+                            <TextField fx:id="txtDuration" promptText="e.g., 30" 
+                                      styleClass="activity-input-field"/>
+                        </VBox>
+                        
+                        <!-- Calculate Calories Link -->
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Button text="Calculate Calories Burned" onAction="#handleCalculateCalories" 
+                                   styleClass="btn-calculate"/>
+                        </HBox>
+                        
+                        <!-- Calculated Calories Display (Hidden initially) -->
+                        <Label fx:id="lblCalculatedCalories" text="" 
+                               style="-fx-font-size: 14; -fx-text-fill: #F97316; -fx-font-weight: 600;"
+                               visible="false" managed="false"/>
+                        
+                        <!-- Add Activity Button -->
+                        <Button text="+ Add Activity" onAction="#handleAddActivity" 
+                               maxWidth="Infinity" styleClass="btn-add-activity"/>
+                    </VBox>
+                    
+                    <!-- RIGHT SIDE: Total Calories Burned Card -->
+                    <VBox spacing="20" HBox.hgrow="ALWAYS" styleClass="calories-burned-card">
+                        
+                        <!-- Header -->
+                        <Label text="Total Calories Burned Today" styleClass="calories-card-title"/>
+                        
+                        <!-- Big Calories Number with Icon -->
+                        <HBox spacing="30" alignment="CENTER">
+                            <VBox spacing="10" alignment="CENTER_LEFT">
+                                <Label fx:id="lblTotalCalories" text="700" styleClass="calories-value-large"/>
+                                <Label text="kcal burned through activities" styleClass="calories-subtitle"/>
+                            </VBox>
+                            
+                            <StackPane styleClass="calories-icon-bg" alignment="CENTER">
+                                <Label text="📉" style="-fx-font-size: 48;"/>
+                            </StackPane>
+                        </HBox>
+                        
+                        <Separator style="-fx-background-color: rgba(255,255,255,0.3); -fx-padding: 10 0;"/>
+                        
+                        <!-- Bottom Stats Grid -->
+                        <HBox spacing="40" alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                            <VBox spacing="8" alignment="CENTER">
+                                <Label text="Activities" styleClass="calories-stat-label"/>
+                                <Label fx:id="lblActivityCount" text="2" styleClass="calories-stat-value"/>
+                            </VBox>
+                            
+                            <Separator orientation="VERTICAL" prefHeight="50" 
+                                      style="-fx-background-color: rgba(255,255,255,0.3);"/>
+                            
+                            <VBox spacing="8" alignment="CENTER">
+                                <Label text="Total Duration" styleClass="calories-stat-label"/>
+                                <Label fx:id="lblTotalDuration" text="75 min" styleClass="calories-stat-value"/>
+                            </VBox>
+                            
+                            <Separator orientation="VERTICAL" prefHeight="50" 
+                                      style="-fx-background-color: rgba(255,255,255,0.3);"/>
+                            
+                            <VBox spacing="8" alignment="CENTER">
+                                <Label text="Avg per Activity" styleClass="calories-stat-label"/>
+                                <Label fx:id="lblAvgCalories" text="350 kcal" styleClass="calories-stat-value"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </HBox>
+                
+                <!-- Activity Log Section -->
+                <VBox spacing="20" styleClass="log-card">
+                    
+                    <!-- Section Header -->
+                    <VBox spacing="4">
+                        <Label text="Activity Log - Today" styleClass="activity-log-title"/>
+                        <Label fx:id="lblLogCount" text="2 activities logged" styleClass="activity-log-subtitle"/>
+                    </VBox>
+                    
+                    <!-- Activities Table -->
+                    <TableView fx:id="tblActivities" prefHeight="300" styleClass="food-log-table">
+                        <columns>
+                            <TableColumn fx:id="colActivity" text="Activity" prefWidth="200"/>
+                            <TableColumn fx:id="colDuration" text="Duration (min)" prefWidth="150"/>
+                            <TableColumn fx:id="colCalories" text="Calories Burned (kcal)" prefWidth="200" styleClass="calorie-column"/>
+                            <TableColumn fx:id="colDate" text="Date" prefWidth="150"/>
+                            <TableColumn fx:id="colAction" text="Action" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                    
+                    <!-- Total Burned Footer -->
+                    <HBox spacing="0" alignment="CENTER_RIGHT" style="-fx-padding: 10 0 0 0;">
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Total Burned" styleClass="total-burned-label"/>
+                        <Region prefWidth="40"/>
+                        <Label fx:id="lblTableTotal" text="700 kcal" styleClass="total-burned-value"/>
+                    </HBox>
+                </VBox>
+                
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

@@ -12,7 +12,7 @@ public class DashboardDAO {
     // Get food entries by specific date
     public static List<FoodEntry> getFoodEntriesByDate(int userId, LocalDate date) {
         List<FoodEntry> entries = new ArrayList<>();
-        String sql = "SELECT dl.id, f.name, (f.calories_per_serving * dl.servings) as total_calories, dl.date " +
+        String sql = "SELECT dl.id, f.name, (f.calories_per_serving * dl.amount) as total_calories, dl.date " +
                      "FROM daily_logs dl " +
                      "JOIN foods f ON dl.food_id = f.id " +
                      "WHERE dl.user_id = ? AND dl.date = ? AND dl.food_id IS NOT NULL";
@@ -64,9 +64,9 @@ public class DashboardDAO {
     // Get activity entries by specific date
     public static List<ActivityEntry> getActivityEntriesByDate(int userId, LocalDate date) {
         List<ActivityEntry> entries = new ArrayList<>();
-        String sql = "SELECT dl.id, a.name, dl.duration_minutes, " +
-                     "(a.met_value * (SELECT berat FROM profiles WHERE user_id = ?) * (dl.duration_minutes / 60.0)) as calories_burned, " +
-                     "dl.date " +
+        String sql = "SELECT dl.id, a.name, dl.amount, " +
+                 "(a.met_value * (SELECT berat FROM profiles WHERE user_id = ?) * (dl.amount / 60.0)) as calories_burned, " +
+                 "dl.date " +
                      "FROM daily_logs dl " +
                      "JOIN activities a ON dl.activity_id = a.id " +
                      "WHERE dl.user_id = ? AND dl.date = ? AND dl.activity_id IS NOT NULL";
@@ -84,6 +84,7 @@ public class DashboardDAO {
                     rs.getInt("id"),
                     userId,
                     rs.getString("name"),
+                    rs.getDouble("amount"),
                     "activity", // type
                     rs.getDouble("duration_minutes"),
                     rs.getDouble("calories_burned"),
