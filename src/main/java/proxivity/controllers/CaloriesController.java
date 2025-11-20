@@ -26,6 +26,7 @@ import proxivity.dao.CaloriesDAO;
 import proxivity.dao.DashboardDAO;
 import proxivity.models.CalorieEntry;
 import proxivity.utils.SessionManager;
+import proxivity.utils.UIEventBus;
 
 public class CaloriesController implements Initializable {
 
@@ -119,6 +120,8 @@ public class CaloriesController implements Initializable {
         List<CalorieEntry> todaysEntries = CaloriesDAO.getEntriesForDate(userId, currentDate);
         entries.setAll(todaysEntries);
         updateSummary();
+        // Notify other views that entries are available/updated
+        UIEventBus.publish("entries_updated");
     }
 
     @FXML
@@ -153,6 +156,8 @@ public class CaloriesController implements Initializable {
             if (tableEntries != null) {
                 tableEntries.refresh();
             }
+            // Notify other parts of the UI to update (dashboard/target)
+            UIEventBus.publish("calories_changed");
         } else {
             setFormMessage("Could not save entry. Try again.", true);
         }
@@ -165,6 +170,7 @@ public class CaloriesController implements Initializable {
             if (tableEntries != null) {
                 tableEntries.refresh();
             }
+            UIEventBus.publish("calories_changed");
         }
     }
 

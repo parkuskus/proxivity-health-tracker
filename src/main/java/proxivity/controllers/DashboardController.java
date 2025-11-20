@@ -5,6 +5,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.chart.*;
 import javafx.scene.control.Label;
 import proxivity.dao.*;
+import javafx.application.Platform;
+import proxivity.utils.UIEventBus;
 import proxivity.models.*;
 import proxivity.utils.SessionManager;
 import proxivity.MainApp;
@@ -49,6 +51,12 @@ public class DashboardController implements Initializable {
             
             loadDashboardData();
             System.out.println("=== Dashboard Initialize SUCCESS ===");
+            // Register for UI events (e.g., calorie entries changed)
+            UIEventBus.register(topic -> {
+                if ("calories_changed".equals(topic) || "entries_updated".equals(topic)) {
+                    Platform.runLater(this::loadDashboardData);
+                }
+            });
             
         } catch (Exception e) {
             System.out.println("ERROR in Dashboard: " + e.getMessage());
