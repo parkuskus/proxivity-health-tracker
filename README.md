@@ -1,6 +1,6 @@
 # Proxivity
 <p align="center">
-  <img src="img/logo-proxivity-readme.png" alt="Proxivity Logo" width="400">
+  <img src="img/logo-proxivity-readme.png" alt="Proxivity Logo" width="300">
 </p>
 
 ## 1. General Description
