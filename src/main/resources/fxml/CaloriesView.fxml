@@ -1,125 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
-<?import java.net.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="proxivity.controllers.CaloriesController"
-            style="-fx-background-color: #f4f6fb;">
+            stylesheets="@../css/calories.css"
+            style="-fx-background-color: #fafafa;">
 
-    <stylesheets>
-        <URL value="@../css/dashboard.css"/>
-        <URL value="@../css/calories.css"/>
-    </stylesheets>
-
+    <!-- SIDEBAR -->
     <left>
-        <VBox spacing="0" prefWidth="280" styleClass="sidebar">
-
-            <!-- Logo Section (use shared logo image) -->
-            <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
-                <HBox spacing="14" alignment="CENTER_LEFT">
-                    <ImageView fitWidth="42" preserveRatio="true">
-                        <Image url="@../img/logo-proxivity.png"/>
-                    </ImageView>
-                    <VBox spacing="0">
-                        <Label text="Proxivity" styleClass="logo-title"/>
-                        <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
-                    </VBox>
-                </HBox>
-            </VBox>
-
-            <Separator style="-fx-padding: 0 20;"/>
-
-            <!-- Navigation Menu (shared style) -->
-            <VBox spacing="5" style="-fx-padding: 20 15;">
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToDashboard">
-                    <StackPane prefWidth="22" prefHeight="22">
-                        <VBox spacing="3" alignment="CENTER">
-                            <HBox spacing="3">
-                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
-                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
-                            </HBox>
-                            <HBox spacing="3">
-                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
-                                <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
-                            </HBox>
-                        </VBox>
-                    </StackPane>
-                    <Label text="Dashboard" styleClass="nav-text"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToProfile">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="👤" styleClass="nav-label-icon"/>
-                    </StackPane>
-                    <Label text="Profile" styleClass="nav-text"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box,nav-button-active" onMouseClicked="#goToCalories">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="🍎" styleClass="nav-label-icon"/>
-                    </StackPane>
-                    <Label text="Calories" styleClass="nav-text-active"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToActivities">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="⚡" styleClass="nav-label-icon"/>
-                    </StackPane>
-                    <Label text="Activities" styleClass="nav-text"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToTarget">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
-                        <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
-                        <Circle radius="1.5" style="-fx-fill: #111827;"/>
-                    </StackPane>
-                    <Label text="Target" styleClass="nav-text"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToReports">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="📊" styleClass="nav-label-icon"/>
-                    </StackPane>
-                    <Label text="Reports" styleClass="nav-text"/>
-                </HBox>
-
-                <HBox spacing="14" alignment="CENTER_LEFT"
-                      styleClass="nav-button-box" onMouseClicked="#goToTodo">
-                    <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
-                        <Label text="✓" styleClass="nav-label-icon"/>
-                    </StackPane>
-                    <Label text="To-Do List" styleClass="nav-text"/>
-                </HBox>
-            </VBox>
-
-            <Region VBox.vgrow="ALWAYS"/>
-
-            <!-- Logout Button -->
-            <VBox style="-fx-padding: 20;">
-                <Separator style="-fx-padding: 0 0 15 0;"/>
-                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="logout-button"
-                      onMouseClicked="#handleLogout">
-                    <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
-                    <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
-                </HBox>
-            </VBox>
-        </VBox>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml" />
     </left>
 
+    <!-- MAIN CONTENT -->
     <center>
         <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="content-scroll">
             <VBox spacing="28" styleClass="calories-content">
@@ -191,4 +87,5 @@
             </VBox>
         </ScrollPane>
     </center>
+
 </BorderPane>

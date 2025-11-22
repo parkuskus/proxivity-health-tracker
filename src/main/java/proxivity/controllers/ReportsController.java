@@ -17,6 +17,8 @@ import proxivity.services.ReportService;
 import proxivity.utils.PDFExporter;
 import proxivity.utils.SessionManager;
 import proxivity.utils.UIEventBus;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
 import javafx.application.Platform;
 
 import java.time.LocalDate;
@@ -35,6 +37,7 @@ public class ReportsController {
 
     @FXML private VBox foodEntriesContainer;
     @FXML private VBox activityEntriesContainer;
+    @FXML private VBox sidebar;
 
     @FXML private Label lblFoodTotal;
     @FXML private Label lblActivityTotal;
@@ -45,6 +48,22 @@ public class ReportsController {
 
     @FXML
     private void initialize() {
+        int userId = SessionManager.getCurrentUserId();
+        if (userId == -1) {
+            MainApp.setRoot("LoginView");
+            return;
+        }
+        SidebarHelper.highlightActive(sidebar, SidebarItem.REPORTS);
+        SidebarHelper.bindNavigation(
+            sidebar,
+            this::goToDashboard,
+            this::goToProfile,
+            this::goToCalories,
+            this::goToActivities,
+            this::goToTarget,
+            this::goToReports,
+            this::goToTodo,
+            this::handleLogout);
         LocalDate today = LocalDate.now();
         reportDatePicker.setValue(today);
         loadReportForDate(today);
@@ -59,7 +78,10 @@ public class ReportsController {
         uiListener = new UIEventBus.Listener() {
             @Override
             public void onEvent(String topic) {
-                if ("entries_updated".equals(topic) || "activities_changed".equals(topic) || "calories_changed".equals(topic)) {
+                if ("entries_updated".equals(topic)
+                    || "activities_changed".equals(topic)
+                    || "calories_changed".equals(topic)
+                    || "target_changed".equals(topic)) {
                     Platform.runLater(() -> loadReportForDate(reportDatePicker.getValue()));
                 }
             }
@@ -207,7 +229,7 @@ public class ReportsController {
     }
 
     /* NAVIGATION */
-    @FXML private void goToDashboard() { changeRoot("DashboardView"); }
+    @FXML private void goToDashboard() { changeRoot("Dashboard"); }
     @FXML private void goToProfile()   { changeRoot("ProfileView"); }
     @FXML private void goToCalories()  { changeRoot("CaloriesView"); }
     @FXML private void goToActivities(){ changeRoot("ActivitiesView"); }

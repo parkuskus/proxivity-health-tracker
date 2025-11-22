@@ -1,11 +1,16 @@
 package proxivity.dao;
 
-import proxivity.models.*;
-import proxivity.utils.Database;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import proxivity.models.ActivityEntry;
+import proxivity.models.CalorieTarget;
+import proxivity.models.FoodEntry;
+import proxivity.utils.Database;
 
 public class DashboardDAO {
     
@@ -64,9 +69,8 @@ public class DashboardDAO {
     // Get activity entries by specific date
     public static List<ActivityEntry> getActivityEntriesByDate(int userId, LocalDate date) {
         List<ActivityEntry> entries = new ArrayList<>();
-        String sql = "SELECT dl.id, a.name, dl.amount, " +
-                 "(a.met_value * (SELECT berat FROM profiles WHERE user_id = ?) * (dl.amount / 60.0)) as calories_burned, " +
-                 "dl.date " +
+        String sql = "SELECT dl.id, dl.user_id, a.name, dl.amount, " +
+                     "COALESCE(dl.calories, 0) AS calories_burned, dl.date " +
                      "FROM daily_logs dl " +
                      "JOIN activities a ON dl.activity_id = a.id " +
                      "WHERE dl.user_id = ? AND dl.date = ? AND dl.activity_id IS NOT NULL";
@@ -75,18 +79,17 @@ public class DashboardDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             
             ps.setInt(1, userId);
-            ps.setInt(2, userId);
-            ps.setString(3, date.toString());
+            ps.setString(2, date.toString());
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
                 // Construct using ActivityEntry(id, userId, type, duration, caloriesBurned, date)
                 entries.add(new ActivityEntry(
                     rs.getInt("id"),
-                    userId,
+                    rs.getInt("user_id"),
                     rs.getString("name"),           // type/name
                     rs.getDouble("amount"),         // duration (minutes)
-                    rs.getDouble("calories_burned"),// caloriesBurned
+                    rs.getDouble("calories_burned"),// caloriesBurned stored in daily_logs
                     date
                 ));
             }
@@ -108,6 +111,10 @@ public class DashboardDAO {
     
     // Get calorie target (default 2000)
     public static int getCalorieTarget(int userId) {
+        CalorieTarget activeTarget = TargetDAO.getActiveTarget(userId, LocalDate.now());
+        if (activeTarget != null) {
+            return (int) Math.round(activeTarget.getTargetKcal());
+        }
         String sql = "SELECT calorie_target FROM user_settings WHERE user_id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
