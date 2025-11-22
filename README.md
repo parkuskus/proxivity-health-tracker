@@ -1,4 +1,7 @@
 # Proxivity
+<p align="center">
+  <img src="img/logo-proxivity-readme.png" alt="Proxivity Logo" width="400">
+</p>
 
 ## 1. General Description
 
@@ -6,18 +9,18 @@ Proxivity is a JavaFX desktop application designed for personal health tracking.
 
 ## 2. Feature
 
-- Food logging (both quick calorie entries and food-library based entries)
-- Activity tracking with calories burned calculation
-- Calorie target creation and progress visualization (daily target with progress indicator)
-- Daily summary and 7-day trend charts
-- Reports view with PDF export for sharing or archiving
-- Shared sidebar navigation and responsive page layouts
+* Food logging (both quick calorie entries and food-library based entries)
+* Activity tracking with calories burned calculation
+* Calorie target creation and progress visualization (daily target with progress indicator)
+* Daily summary and 7-day trend charts
+* Reports view with PDF export for sharing or archiving
+* Shared sidebar navigation and responsive page layouts
 
 ## 3. Installation
 
 Prerequisites:
-- Java JDK 17 or later (set `JAVA_HOME` accordingly)
-- Maven (on your `PATH`)
+* Java JDK 17 or later (set `JAVA_HOME` accordingly)
+* Maven (on your `PATH`)
 
 Build and run (development):
 
@@ -28,7 +31,7 @@ mvn clean compile javafx:run
 Run from IDE: import the project as a Maven project and run the `MainApp` class.
 
 Database:
-- The app uses an embedded SQLite database. Schema and initial seed data are defined in `db/schema.sql`. The database is created/initialized by `proxivity.utils.Database` at application startup.
+* The app uses an embedded SQLite database. Schema and initial seed data are defined in `db/schema.sql`. The database is created/initialized by `proxivity.utils.Database` at application startup.
 
 ## 4. Contributors
 
@@ -61,15 +64,21 @@ repo-root/
 
 This simplified structure keeps the README readable while still communicating where to find UI code, DB access, and utilities.
 
-## 6. How to contribute
-
-1. Fork the repository and create a feature branch named `feature/<short-description>`.
-2. Make focused, testable changes and add brief comments where logic may be non-obvious.
-3. Run the application locally to verify UI flows and database behavior.
-4. Commit with clear messages and open a pull request describing the change and any manual verification steps.
-
-Code style:
-- Keep controller logic focused on UI concerns; place database logic in `dao` and business logic in `services`.
+## 6. How to Contribute
+1. Fork this repository
+2. Create a new branch:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+3. Make your changes and commit them:
+   ```bash
+   git commit -m "This is my feature"
+   ```
+4. Push the changes to your branch:
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+5. Open a new pull request. If the feature meet the criteria, your feature will be considered to be included in the project!
 
 ## 7. License
 This project is licensed under the <u><a href="https://github.com/parkuskus/Makalah-Matdis-RSA_AES_Encryption/blob/main/LICENSE">MIT</a></u> License.
