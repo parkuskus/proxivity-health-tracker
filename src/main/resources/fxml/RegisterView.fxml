@@ -9,16 +9,17 @@
 <StackPane xmlns="http://javafx.com/javafx"
                  xmlns:fx="http://javafx.com/fxml"
                  fx:controller="proxivity.controllers.RegisterController"
-                 style="-fx-background-color: linear-gradient(to bottom, #eef5ff, #dce9ff);">
+                 style="-fx-background-color: linear-gradient(to bottom, #eef5ff, #dce9ff); -fx-padding: 40;">
 
        <stylesheets>
               <URL value="@../css/dashboard.css" />
        </stylesheets>
 
-    <VBox alignment="CENTER" spacing="20" maxWidth="420"
-          style="-fx-background-color: white; -fx-padding: 40;
-                 -fx-background-radius: 20;
-                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 20, 0, 0, 5);">
+    <VBox alignment="CENTER" spacing="20" minWidth="340" prefWidth="380" maxWidth="420"
+           StackPane.alignment="CENTER"
+           style="-fx-background-color: white; -fx-padding: 40;
+                   -fx-background-radius: 20;
+                   -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 24, 0, 0, 6);">
 
         <!-- Logo -->
         <ImageView fitWidth="80" preserveRatio="true">
