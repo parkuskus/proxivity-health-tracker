@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -57,6 +58,7 @@ public class CaloriesController implements Initializable {
     private int userId;
     private LocalDate currentDate = LocalDate.now();
     private int calorieTarget;
+    private UIEventBus.Listener targetListener;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -81,6 +83,16 @@ public class CaloriesController implements Initializable {
         configureTable();
         configureFormMessage();
         loadEntries();
+
+        targetListener = topic -> {
+            if ("target_changed".equals(topic)) {
+                Platform.runLater(() -> {
+                    calorieTarget = DashboardDAO.getCalorieTarget(userId);
+                    updateSummary();
+                });
+            }
+        };
+        UIEventBus.register(targetListener);
     }
 
     private void configureTable() {

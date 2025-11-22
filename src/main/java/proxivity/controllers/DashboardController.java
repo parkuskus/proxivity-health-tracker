@@ -76,7 +76,10 @@ public class DashboardController implements Initializable {
             System.out.println("=== Dashboard Initialize SUCCESS ===");
             // Register for UI events (e.g., calorie entries changed)
             UIEventBus.register(topic -> {
-                if ("calories_changed".equals(topic) || "entries_updated".equals(topic)) {
+                if ("calories_changed".equals(topic)
+                    || "entries_updated".equals(topic)
+                    || "activities_changed".equals(topic)
+                    || "target_changed".equals(topic)) {
                     Platform.runLater(this::loadDashboardData);
                 }
             });

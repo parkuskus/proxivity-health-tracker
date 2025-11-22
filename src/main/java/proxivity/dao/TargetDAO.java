@@ -1,12 +1,15 @@
 package proxivity.dao;
 
-import proxivity.models.CalorieTarget;
-import proxivity.utils.Database;
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import proxivity.models.CalorieTarget;
+import proxivity.utils.Database;
 
 public class TargetDAO {
     
@@ -22,6 +25,7 @@ public class TargetDAO {
             ps.setString(3, startDate.toString());
             ps.setString(4, endDate != null ? endDate.toString() : null);
             ps.executeUpdate();
+            syncUserSettingsTarget(userId);
             return true;
         } catch (Exception e) {
             System.out.println("Error creating target: " + e.getMessage());
@@ -32,9 +36,9 @@ public class TargetDAO {
     // Get active target for user on a specific date
     public static CalorieTarget getActiveTarget(int userId, LocalDate date) {
         String sql = "SELECT * FROM calorie_targets WHERE user_id = ? " +
-                    "AND start_date <= ? " +
-                    "AND (end_date IS NULL OR end_date >= ?) " +
-                    "ORDER BY start_date DESC LIMIT 1";
+                "AND start_date <= ? " +
+                "AND (end_date IS NULL OR end_date >= ?) " +
+                "ORDER BY start_date DESC, id DESC LIMIT 1";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
@@ -68,7 +72,7 @@ public class TargetDAO {
     }
     
     // Update target
-    public static boolean updateTarget(int targetId, double newTargetKcal, 
+    public static boolean updateTarget(int targetId, int userId, double newTargetKcal, 
                                       LocalDate newEndDate) {
         String sql = "UPDATE calorie_targets SET target_kcal = ?, end_date = ? WHERE id = ?";
         try (Connection conn = Database.getConnection();
@@ -77,6 +81,7 @@ public class TargetDAO {
             ps.setString(2, newEndDate != null ? newEndDate.toString() : null);
             ps.setInt(3, targetId);
             ps.executeUpdate();
+            syncUserSettingsTarget(userId);
             return true;
         } catch (Exception e) {
             System.out.println("Error updating target: " + e.getMessage());
@@ -85,12 +90,13 @@ public class TargetDAO {
     }
     
     // Delete target
-    public static boolean deleteTarget(int targetId) {
+    public static boolean deleteTarget(int targetId, int userId) {
         String sql = "DELETE FROM calorie_targets WHERE id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, targetId);
             ps.executeUpdate();
+            syncUserSettingsTarget(userId);
             return true;
         } catch (Exception e) {
             System.out.println("Error deleting target: " + e.getMessage());
@@ -121,5 +127,20 @@ public class TargetDAO {
             LocalDate.parse(rs.getString("start_date")),
             endDate
         );
+    }
+
+    private static void syncUserSettingsTarget(int userId) {
+        CalorieTarget active = getActiveTarget(userId, LocalDate.now());
+        int targetValue = active != null ? (int) Math.round(active.getTargetKcal()) : 2000;
+        String sql = "INSERT INTO user_settings(user_id, calorie_target) VALUES(?, ?) " +
+                     "ON CONFLICT(user_id) DO UPDATE SET calorie_target = excluded.calorie_target";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, targetValue);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Error syncing user target: " + e.getMessage());
+        }
     }
 }

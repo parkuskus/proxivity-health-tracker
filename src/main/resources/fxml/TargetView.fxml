@@ -115,8 +115,8 @@
                             <VBox spacing="10" alignment="CENTER_LEFT">
                                 <Label fx:id="lblProgress" text="45%" 
                                        style="-fx-font-size: 56; -fx-font-weight: bold; -fx-text-fill: white;"/>
-                                <Label text="of daily target reached" 
-                                       style="-fx-font-size: 15; -fx-text-fill: rgba(255,255,255,0.9);"/>
+                                    <Label fx:id="lblGoalSubtitle" text="of daily target reached" 
+                                        style="-fx-font-size: 15; -fx-text-fill: rgba(255,255,255,0.9);"/>
                             </VBox>
                             
                             <!-- Circular Progress Indicator (Simulated with ProgressIndicator) -->
