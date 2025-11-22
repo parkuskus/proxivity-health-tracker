@@ -78,7 +78,10 @@ public class ReportsController {
         uiListener = new UIEventBus.Listener() {
             @Override
             public void onEvent(String topic) {
-                if ("entries_updated".equals(topic) || "activities_changed".equals(topic) || "calories_changed".equals(topic)) {
+                if ("entries_updated".equals(topic)
+                    || "activities_changed".equals(topic)
+                    || "calories_changed".equals(topic)
+                    || "target_changed".equals(topic)) {
                     Platform.runLater(() -> loadReportForDate(reportDatePicker.getValue()));
                 }
             }

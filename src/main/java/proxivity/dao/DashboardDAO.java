@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import proxivity.models.ActivityEntry;
+import proxivity.models.CalorieTarget;
 import proxivity.models.FoodEntry;
 import proxivity.utils.Database;
 
@@ -110,6 +111,10 @@ public class DashboardDAO {
     
     // Get calorie target (default 2000)
     public static int getCalorieTarget(int userId) {
+        CalorieTarget activeTarget = TargetDAO.getActiveTarget(userId, LocalDate.now());
+        if (activeTarget != null) {
+            return (int) Math.round(activeTarget.getTargetKcal());
+        }
         String sql = "SELECT calorie_target FROM user_settings WHERE user_id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

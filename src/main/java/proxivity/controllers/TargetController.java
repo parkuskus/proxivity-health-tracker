@@ -51,6 +51,7 @@ public class TargetController implements Initializable {
     @FXML private Label lblCaloriesConsumed;
     @FXML private Label lblCaloriesBurned;
     @FXML private Label lblNetCalories;
+    @FXML private Label lblGoalSubtitle;
     
     // Today's Summary fields
     @FXML private Label lblSummaryConsumed;
@@ -98,7 +99,9 @@ public class TargetController implements Initializable {
 
             // Subscribe to calorie entry updates so the Target view stays in sync
             UIEventBus.register(topic -> {
-                if ("calories_changed".equals(topic) || "entries_updated".equals(topic)) {
+                if ("calories_changed".equals(topic) 
+                    || "entries_updated".equals(topic)
+                    || "target_changed".equals(topic)) {
                     Platform.runLater(this::updateCurrentTargetDisplay);
                 }
             });
@@ -134,6 +137,7 @@ public class TargetController implements Initializable {
                 clearForm();
                 loadTargets();
                 updateCurrentTargetDisplay();
+                UIEventBus.publish("target_changed");
             } else {
                 showAlert("Error", "Failed to create target");
             }
@@ -153,11 +157,12 @@ public class TargetController implements Initializable {
             double targetKcal = Double.parseDouble(txtTargetKcal.getText());
             LocalDate endDate = dpEndDate.getValue();
             
-            if (TargetDAO.updateTarget(selectedTarget.getId(), targetKcal, endDate)) {
+            if (TargetDAO.updateTarget(selectedTarget.getId(), userId, targetKcal, endDate)) {
                 showAlert("Success", "Target updated successfully");
                 clearForm();
                 loadTargets();
                 updateCurrentTargetDisplay();
+                UIEventBus.publish("target_changed");
             } else {
                 showAlert("Error", "Failed to update target");
             }
@@ -173,11 +178,12 @@ public class TargetController implements Initializable {
             return;
         }
         
-        if (TargetDAO.deleteTarget(selectedTarget.getId())) {
+        if (TargetDAO.deleteTarget(selectedTarget.getId(), userId)) {
             showAlert("Success", "Target deleted successfully");
             clearForm();
             loadTargets();
             updateCurrentTargetDisplay();
+            UIEventBus.publish("target_changed");
         } else {
             showAlert("Error", "Failed to delete target");
         }
@@ -195,16 +201,19 @@ public class TargetController implements Initializable {
         double caloriesIn = DashboardDAO.getTotalCaloriesIn(userId, LocalDate.now());
         double caloriesOut = DashboardDAO.getTotalCaloriesOut(userId, LocalDate.now());
         double netCalories = caloriesIn - caloriesOut;
+        double targetKcal = current != null ? current.getTargetKcal() : 0;
+        double progress = targetKcal > 0 ? (caloriesIn / targetKcal) * 100.0 : 0;
         
         if (current != null) {
-            double targetKcal = current.getTargetKcal();
-            double progress = (caloriesIn / targetKcal) * 100.0;
             double remaining = targetKcal - caloriesIn;
             
             lblCurrentTarget.setText(String.format("%.0f kcal", targetKcal));
             lblTargetValue.setText(String.format("%.0f kcal", targetKcal));
             lblProgress.setText(String.format("%.0f%%", progress));
             progressTarget.setProgress(progress / 100.0);
+            if (lblGoalSubtitle != null) {
+                lblGoalSubtitle.setText(String.format("of %.0f kcal target", targetKcal));
+            }
             
             lblConsumedValue.setText(String.format("%.0f kcal", caloriesIn));
             lblCaloriesConsumed.setText(String.format("%.0f kcal", caloriesIn));
@@ -238,6 +247,9 @@ public class TargetController implements Initializable {
             lblCaloriesConsumed.setText("0 kcal");
             lblCaloriesBurned.setText("0 kcal");
             lblNetCalories.setText("0 kcal");
+            if (lblGoalSubtitle != null) {
+                lblGoalSubtitle.setText("Set a daily target to begin");
+            }
         }
     }
     
