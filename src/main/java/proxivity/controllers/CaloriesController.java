@@ -21,11 +21,14 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import proxivity.MainApp;
 import proxivity.dao.CaloriesDAO;
 import proxivity.dao.DashboardDAO;
 import proxivity.models.CalorieEntry;
 import proxivity.utils.SessionManager;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
 import proxivity.utils.UIEventBus;
 
 public class CaloriesController implements Initializable {
@@ -47,6 +50,7 @@ public class CaloriesController implements Initializable {
     @FXML private TableColumn<CalorieEntry, Number> colCalories;
     @FXML private TableColumn<CalorieEntry, String> colDate;
     @FXML private TableColumn<CalorieEntry, Void> colActions;
+    @FXML private VBox sidebar;
 
     private final ObservableList<CalorieEntry> entries = FXCollections.observableArrayList();
     private final DateTimeFormatter tableDateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -61,6 +65,17 @@ public class CaloriesController implements Initializable {
             MainApp.setRoot("LoginView");
             return;
         }
+        SidebarHelper.highlightActive(sidebar, SidebarItem.CALORIES);
+        SidebarHelper.bindNavigation(
+            sidebar,
+            this::goToDashboard,
+            this::goToProfile,
+            this::goToCalories,
+            this::goToActivities,
+            this::goToTarget,
+            this::goToReports,
+            this::goToTodo,
+            this::handleLogout);
 
         calorieTarget = DashboardDAO.getCalorieTarget(userId);
         configureTable();

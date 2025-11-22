@@ -1,15 +1,5 @@
 package proxivity.controllers;
 
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import proxivity.dao.ScheduleDAO;
-import proxivity.models.ScheduleItem;
-import proxivity.utils.SessionManager;
-import proxivity.MainApp;
-
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,12 +9,30 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import proxivity.MainApp;
+import proxivity.dao.ScheduleDAO;
+import proxivity.models.ScheduleItem;
+import proxivity.utils.SessionManager;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
+
 public class TodoController implements Initializable {
     
     // Calendar components
     @FXML private Label lblCalendarMonth;
     @FXML private GridPane calendarGrid;
     @FXML private VBox calendarView;
+    @FXML private VBox sidebar;
     
     // Add Task form
     @FXML private TextField txtJudul;
@@ -47,6 +55,21 @@ public class TodoController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userId = SessionManager.getCurrentUserId();
+        if (userId == -1) {
+            MainApp.setRoot("LoginView");
+            return;
+        }
+        SidebarHelper.highlightActive(sidebar, SidebarItem.TODO);
+        SidebarHelper.bindNavigation(
+            sidebar,
+            this::goToDashboard,
+            this::goToProfile,
+            this::goToCalories,
+            this::goToActivities,
+            this::goToTarget,
+            this::goToReports,
+            this::goToTodo,
+            this::handleLogout);
         selectedDate = LocalDate.now();
         currentMonth = YearMonth.now();
         

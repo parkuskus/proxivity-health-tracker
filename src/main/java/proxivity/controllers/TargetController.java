@@ -1,20 +1,30 @@
 package proxivity.controllers;
 
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.ResourceBundle;
+
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 import proxivity.MainApp;
 import proxivity.dao.DashboardDAO;
 import proxivity.dao.TargetDAO;
 import proxivity.models.CalorieTarget;
 import proxivity.utils.SessionManager;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
 import proxivity.utils.UIEventBus;
-import javafx.application.Platform;
-
-import java.net.URL;
-import java.time.LocalDate;
-import java.util.ResourceBundle;
 
 public class TargetController implements Initializable {
     
@@ -50,6 +60,7 @@ public class TargetController implements Initializable {
     @FXML private Label lblSummaryNet;
     @FXML private Label lblSummaryRemaining;
     @FXML private Label lblSummaryStatus;
+    @FXML private VBox sidebar;
     
     private int userId;
     private CalorieTarget selectedTarget;
@@ -57,6 +68,21 @@ public class TargetController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userId = SessionManager.getCurrentUserId();
+        if (userId == -1) {
+            MainApp.setRoot("LoginView");
+            return;
+        }
+        SidebarHelper.highlightActive(sidebar, SidebarItem.TARGET);
+        SidebarHelper.bindNavigation(
+            sidebar,
+            this::goToDashboard,
+            this::goToProfile,
+            this::goToCalories,
+            this::goToActivities,
+            this::goToTarget,
+            this::goToReports,
+            this::goToTodo,
+            this::handleLogout);
 
         // Safely setup table columns only if they exist in the FXML
         try {
