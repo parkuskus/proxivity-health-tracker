@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      spacing="0"
+      prefWidth="280"
+      styleClass="sidebar">
+
+    <!-- Logo Section -->
+    <VBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 30 25;">
+        <HBox spacing="14" alignment="CENTER_LEFT">
+            <ImageView fitWidth="42" preserveRatio="true">
+                <Image url="@../img/logo-proxivity.png"/>
+            </ImageView>
+            <VBox spacing="0">
+                <Label text="Proxivity" styleClass="logo-title"/>
+                <Label text="Track your health, one day at a time." styleClass="logo-subtitle" wrapText="true" maxWidth="150"/>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <Separator style="-fx-padding: 0 20;"/>
+
+    <!-- Navigation Menu -->
+    <VBox spacing="5" style="-fx-padding: 20 15;">
+
+          <HBox fx:id="dashboardNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22">
+                <VBox spacing="3" alignment="CENTER">
+                    <HBox spacing="3">
+                        <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                        <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                    </HBox>
+                    <HBox spacing="3">
+                        <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                        <Rectangle width="8" height="8" styleClass="nav-icon" arcWidth="2" arcHeight="2"/>
+                    </HBox>
+                </VBox>
+            </StackPane>
+            <Label fx:id="dashboardNavLabel" text="Dashboard" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="profileNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="👤" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="profileNavLabel" text="Profile" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="caloriesNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="🍎" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="caloriesNavLabel" text="Calories" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="activitiesNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="⚡" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="activitiesNavLabel" text="Activities" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="targetNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Circle radius="9" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2.5;"/>
+                <Circle radius="4" style="-fx-fill: transparent; -fx-stroke: #111827; -fx-stroke-width: 2;"/>
+                <Circle radius="1.5" style="-fx-fill: #111827;"/>
+            </StackPane>
+            <Label fx:id="targetNavLabel" text="Target" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="reportsNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="📊" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="reportsNavLabel" text="Reports" styleClass="nav-text"/>
+        </HBox>
+
+          <HBox fx:id="todoNavButton"
+              spacing="14" alignment="CENTER_LEFT"
+              styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="✓" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="todoNavLabel" text="To-Do List" styleClass="nav-text"/>
+        </HBox>
+    </VBox>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <!-- Logout Button -->
+    <VBox style="-fx-padding: 20;">
+        <Separator style="-fx-padding: 0 0 15 0;"/>
+          <HBox fx:id="logoutButton" spacing="12" alignment="CENTER_LEFT" styleClass="logout-button">
+            <Label text="→" style="-fx-text-fill: #dc2626; -fx-font-size: 18; -fx-font-weight: bold; -fx-rotate: -45;"/>
+            <Label text="Logout" style="-fx-text-fill: #dc2626; -fx-font-size: 14; -fx-font-weight: 600;"/>
+        </HBox>
+    </VBox>
+</VBox>

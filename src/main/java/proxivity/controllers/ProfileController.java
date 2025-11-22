@@ -1,16 +1,20 @@
 package proxivity.controllers;
 
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.*;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import proxivity.MainApp;
 import proxivity.dao.ProfileDAO;
 import proxivity.models.UserProfile;
 import proxivity.utils.SessionManager;
-import proxivity.MainApp;
-
-import java.net.URL;
-import java.util.ResourceBundle;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
 
 public class ProfileController implements Initializable {
     
@@ -24,6 +28,7 @@ public class ProfileController implements Initializable {
     @FXML private Label lblErrorMessage;
     @FXML private Label lblSuccessMessage;
     @FXML private VBox bmiCard;
+    @FXML private VBox sidebar;
     
     private int userId;
     private UserProfile currentProfile;
@@ -39,6 +44,17 @@ public class ProfileController implements Initializable {
             MainApp.setRoot("LoginView");
             return;
         }
+        SidebarHelper.highlightActive(sidebar, SidebarItem.PROFILE);
+        SidebarHelper.bindNavigation(
+            sidebar,
+            this::goToDashboard,
+            this::goToProfile,
+            this::goToCalories,
+            this::goToActivities,
+            this::goToTarget,
+            this::goToReports,
+            this::goToTodo,
+            this::handleLogout);
         
         cbGender.getItems().addAll("Male", "Female", "Other");
         

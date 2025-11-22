@@ -1,20 +1,31 @@
 package proxivity.controllers;
 
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.chart.*;
-import javafx.scene.control.Label;
-import proxivity.dao.*;
-import javafx.application.Platform;
-import proxivity.utils.UIEventBus;
-import proxivity.models.*;
-import proxivity.utils.SessionManager;
-import proxivity.MainApp;
-
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import proxivity.MainApp;
+import proxivity.dao.DashboardDAO;
+import proxivity.dao.ProfileDAO;
+import proxivity.models.ActivityEntry;
+import proxivity.models.FoodEntry;
+import proxivity.models.UserProfile;
+import proxivity.utils.SessionManager;
+import proxivity.utils.SidebarHelper;
+import proxivity.utils.SidebarHelper.SidebarItem;
+import proxivity.utils.UIEventBus;
 
 public class DashboardController implements Initializable {
     
@@ -32,6 +43,7 @@ public class DashboardController implements Initializable {
     @FXML private LineChart<String, Number> chartCaloriesTrend;
     @FXML private CategoryAxis xAxis;
     @FXML private NumberAxis yAxis;
+    @FXML private VBox sidebar;
     
     private int userId;
     
@@ -48,6 +60,17 @@ public class DashboardController implements Initializable {
                 MainApp.setRoot("LoginView");
                 return;
             }
+            SidebarHelper.highlightActive(sidebar, SidebarItem.DASHBOARD);
+            SidebarHelper.bindNavigation(
+                sidebar,
+                this::goToDashboard,
+                this::goToProfile,
+                this::goToCalories,
+                this::goToActivities,
+                this::goToTarget,
+                this::goToReports,
+                this::goToTodo,
+                this::handleLogout);
             
             loadDashboardData();
             System.out.println("=== Dashboard Initialize SUCCESS ===");
