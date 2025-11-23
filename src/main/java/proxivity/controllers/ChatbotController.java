@@ -10,6 +10,8 @@ import javafx.scene.layout.VBox;
 import proxivity.MainApp;
 import proxivity.dao.*;
 import proxivity.models.UserProfile;
+import proxivity.services.GeminiService;
+import proxivity.services.GeminiService.FoodCaloriePrediction;
 import proxivity.utils.SessionManager;
 import proxivity.utils.SidebarHelper;
 
@@ -17,6 +19,10 @@ import java.time.LocalDate;
 
 public class ChatbotController {
 
+    // ============================================
+    // FXML COMPONENTS
+    // ============================================
+    
     // Sidebar
     @FXML private VBox sidebar;
 
@@ -34,18 +40,38 @@ public class ChatbotController {
     @FXML private Button btnSend;
     @FXML private HBox loadingIndicator;
 
+    // ============================================
+    // SERVICES
+    // ============================================
+    
+    private GeminiService geminiService;
+
     private int currentUserId;
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
 
     @FXML
     public void initialize() {
         currentUserId = SessionManager.getCurrentUserId();
-        
-        if (currentUserId == -1) {
-            MainApp.setRoot("LoginView");
-            return;
-        }
+
+        // Initialize Services
+        geminiService = new GeminiService();
 
         // Setup sidebar
+        setupSidebar();
+
+        // Load user stats
+        loadUserStats();
+
+        // Auto-scroll chat to bottom
+        Platform.runLater(() -> {
+            chatScrollPane.setVvalue(1.0);
+        });
+    }
+
+    private void setupSidebar() {
         SidebarHelper.highlightActive(sidebar, SidebarHelper.SidebarItem.CHATBOT);
         SidebarHelper.bindNavigation(
                 sidebar,
@@ -57,20 +83,13 @@ public class ChatbotController {
                 this::goToReports,
                 this::goToTodo,
                 this::handleLogout,
-                this::goToChatbot);
-
-        // Load user stats
-        loadUserStats();
-
-        // Auto-scroll chat to bottom
-        Platform.runLater(() -> {
-            chatScrollPane.setVvalue(1.0);
-        });
+                null  // chatbot (current page)
+        );
     }
 
-    private void goToChatbot() {
-        // Already on chatbot page
-    }
+    // ============================================
+    // LOAD USER STATS
+    // ============================================
 
     private void loadUserStats() {
         LocalDate today = LocalDate.now();
@@ -103,6 +122,10 @@ public class ChatbotController {
         }
     }
 
+    // ============================================
+    // CHAT HANDLING WITH GEMINI API
+    // ============================================
+
     @FXML
     private void handleSendMessage() {
         String userMessage = txtUserInput.getText().trim();
@@ -118,22 +141,47 @@ public class ChatbotController {
         showLoading(true);
         lblChatStatus.setText("AI is thinking...");
 
-        // Simulate AI response (replace with actual Gemini API call)
+        // Call Gemini API in background thread
         new Thread(() -> {
             try {
-                Thread.sleep(1500); // Simulate API delay
+                String aiResponse;
                 
-                String aiResponse = generateAIResponse(userMessage);
+                // Check if user is asking for calorie prediction
+                if (isCaloriePredictionRequest(userMessage)) {
+                    String foodName = extractFoodName(userMessage);
+                    FoodCaloriePrediction prediction = geminiService.predictFoodCalories(foodName);
+                    aiResponse = prediction.toFormattedString();
+                } else {
+                    // General chat response with user context
+                    aiResponse = geminiService.generateChatResponse(userMessage, currentUserId);
+                }
                 
+                String finalResponse = aiResponse;
                 Platform.runLater(() -> {
-                    addBotMessage(aiResponse);
+                    addBotMessage(finalResponse);
                     showLoading(false);
                     lblChatStatus.setText("Ready to help");
                     scrollToBottom();
                 });
             } catch (Exception e) {
+                e.printStackTrace();
                 Platform.runLater(() -> {
-                    addBotMessage("Sorry, I encountered an error. Please try again.");
+                    String errorMsg = "❌ Sorry, I encountered an error:\n\n";
+                    
+                    // Extract meaningful error message
+                    String errDetail = e.getMessage();
+                    if (errDetail != null && !errDetail.isEmpty()) {
+                        errorMsg += errDetail;
+                    } else {
+                        errorMsg += e.getClass().getSimpleName();
+                    }
+                    
+                    errorMsg += "\n\n💡 Tips:";
+                    errorMsg += "\n• Check your internet connection";
+                    errorMsg += "\n• Verify your Gemini API key is valid";
+                    errorMsg += "\n• Make sure API key has proper permissions";
+                    
+                    addBotMessage(errorMsg);
                     showLoading(false);
                     lblChatStatus.setText("Ready to help");
                 });
@@ -141,71 +189,65 @@ public class ChatbotController {
         }).start();
     }
 
-    private String generateAIResponse(String userMessage) {
-        // TODO: Replace with actual Gemini API integration
-        String msg = userMessage.toLowerCase();
-
-        // Check for calorie prediction requests
-        if (msg.contains("predict") || msg.contains("kalori") || msg.contains("calories")) {
-            return "🍎 Food Calorie Prediction\n\nI can help predict calories! Please specify the food item.\n\nExample: 'Predict calories for nasi goreng' or 'How many calories in chicken breast?'\n\n(Note: AI prediction feature will be integrated with Gemini API)";
-        }
-
-        // Check for progress requests
-        if (msg.contains("progress") || msg.contains("how am i") || msg.contains("stats")) {
-            return generateProgressResponse();
-        }
-
-        // Check for tips
-        if (msg.contains("tip") || msg.contains("advice") || msg.contains("suggest")) {
-            return "💡 Health Tips\n\n• Stay hydrated - drink at least 8 glasses of water daily\n• Aim for 7-9 hours of sleep\n• Include protein in every meal for satiety\n• Track your meals consistently for better results\n• Exercise at least 150 minutes per week\n\nWould you like personalized advice based on your current progress?";
-        }
-
-        // Default response
-        return "I understand you're asking about: '" + userMessage + "'\n\nI can help you with:\n• Your daily progress and statistics\n• Food calorie predictions\n• Health tips and recommendations\n\nTry asking something specific!";
+    /**
+     * Check if message is a calorie prediction request
+     */
+    private boolean isCaloriePredictionRequest(String message) {
+        String msg = message.toLowerCase();
+        
+        // Check for prediction keywords AND food context
+        boolean hasPredict = msg.contains("predict") || msg.contains("kalori") || 
+                           msg.contains("calories") || msg.contains("berapa kalori");
+        
+        boolean hasContext = msg.contains("for") || msg.contains("of") || 
+                           msg.contains("untuk") || msg.contains("dari");
+        
+        return hasPredict && hasContext;
     }
 
-    private String generateProgressResponse() {
-        LocalDate today = LocalDate.now();
-        double caloriesIn = DashboardDAO.getTotalCaloriesIn(currentUserId, today);
-        double caloriesOut = DashboardDAO.getTotalCaloriesOut(currentUserId, today);
-        int target = DashboardDAO.getCalorieTarget(currentUserId);
-        double netCalories = caloriesIn - caloriesOut;
-
-        UserProfile profile = ProfileDAO.getProfileByUserId(currentUserId);
-        String bmiStatus = "N/A";
-        if (profile != null && profile.getTinggi() > 0 && profile.getBerat() > 0) {
-            double heightM = profile.getTinggi() / 100.0;
-            double bmi = profile.getBerat() / (heightM * heightM);
-            bmiStatus = String.format("%.1f", bmi);
-            if (bmi < 18.5) bmiStatus += " (Underweight)";
-            else if (bmi < 25) bmiStatus += " (Normal)";
-            else if (bmi < 30) bmiStatus += " (Overweight)";
-            else bmiStatus += " (Obese)";
-        }
-
-        StringBuilder response = new StringBuilder();
-        response.append("📊 Your Progress Today\n\n");
-        response.append(String.format("🍎 Calories Consumed: %.0f kcal\n", caloriesIn));
-        response.append(String.format("⚡ Calories Burned: %.0f kcal\n", caloriesOut));
-        response.append(String.format("📉 Net Calories: %.0f kcal\n", netCalories));
+    /**
+     * Extract food name from calorie prediction request
+     */
+    private String extractFoodName(String message) {
+        String msg = message.toLowerCase();
         
-        if (target > 0) {
-            double progress = (caloriesIn / target) * 100;
-            response.append(String.format("🎯 Target: %.0f kcal (%.1f%% reached)\n", target, progress));
-            
-            if (progress < 50) {
-                response.append("\n💡 You're doing well! Keep it up to reach your target.");
-            } else if (progress < 100) {
-                response.append("\n💡 Great progress! You're on track.");
-            } else {
-                response.append("\n⚠️ You've exceeded your target. Consider lighter meals or more activities.");
+        // Try to find food name after various patterns
+        String[] patterns = {
+            "predict calories for ",
+            "calories for ",
+            "kalori untuk ",
+            "calories of ",
+            "kalori dari ",
+            "berapa kalori ",
+            "predict "
+        };
+        
+        for (String pattern : patterns) {
+            int index = msg.indexOf(pattern);
+            if (index != -1) {
+                String foodName = message.substring(index + pattern.length()).trim();
+                // Remove trailing question marks or punctuation
+                foodName = foodName.replaceAll("[?!.]*$", "").trim();
+                return foodName;
             }
         }
         
-        response.append(String.format("\n⚖️ BMI: %s", bmiStatus));
-
-        return response.toString();
+        // If no pattern found, try to extract after common words
+        String[] afterWords = {"for", "of", "untuk", "dari"};
+        for (String word : afterWords) {
+            int index = msg.lastIndexOf(word);
+            if (index != -1 && index + word.length() + 1 < message.length()) {
+                return message.substring(index + word.length() + 1).trim();
+            }
+        }
+        
+        // Last resort: return the whole message
+        return message;
     }
+
+    // ============================================
+    // UI MESSAGE METHODS
+    // ============================================
 
     private void addUserMessage(String message) {
         VBox messageBox = new VBox(8);
@@ -284,6 +326,10 @@ public class ChatbotController {
         });
     }
 
+    // ============================================
+    // QUICK ACTION HANDLERS
+    // ============================================
+
     @FXML
     private void handleClearChat() {
         // Keep only the welcome message (first child)
@@ -312,37 +358,72 @@ public class ChatbotController {
         handleSendMessage();
     }
 
-    // Navigation methods
+    // ============================================
+    // NAVIGATION METHODS
+    // ============================================
+
     private void goToDashboard() {
-        try { MainApp.setRoot("Dashboard"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("Dashboard");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToProfile() {
-        try { MainApp.setRoot("ProfileView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("ProfileView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToCalories() {
-        try { MainApp.setRoot("CaloriesView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("CaloriesView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToActivities() {
-        try { MainApp.setRoot("ActivitiesView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("ActivitiesView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToTarget() {
-        try { MainApp.setRoot("TargetView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("TargetView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToReports() {
-        try { MainApp.setRoot("ReportsView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("ReportsView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void goToTodo() {
-        try { MainApp.setRoot("TodoView"); } catch (Exception e) { e.printStackTrace(); }
+        try {
+            MainApp.setRoot("TodoView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void handleLogout() {
-      SessionManager.logout();
-        try { MainApp.setRoot("LoginView"); } catch (Exception e) { e.printStackTrace(); }
+        SessionManager.logout();
+        try {
+            MainApp.setRoot("LoginView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
