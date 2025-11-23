@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="proxivity.controllers.ChatbotController"
+            stylesheets="@../css/chatbot.css"
+            style="-fx-background-color: #fafafa;">
+
+    <!-- SIDEBAR -->
+    <left>
+        <fx:include fx:id="sidebar" source="Sidebar.fxml" />
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <VBox spacing="0" style="-fx-padding: 40;">
+            
+            <!-- Header -->
+            <VBox spacing="6" style="-fx-padding: 0 0 24 0;">
+                <Label text="AI Health Assistant" styleClass="page-title"/>
+                <Label text="Get personalized insights about your health progress" styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- Main Chat Container -->
+            <VBox spacing="20" HBox.hgrow="ALWAYS">
+                
+                <!-- Top Stats Cards Row -->
+                <HBox spacing="16">
+                    
+                    <!-- Card 1: Today's Calories -->
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="stats-card stats-card-blue">
+                        <Label text="📊 Calories Today" styleClass="stats-card-label"/>
+                        <Label fx:id="lblCaloriesToday" text="0 kcal" styleClass="stats-card-value"/>
+                    </VBox>
+                    
+                    <!-- Card 2: BMI -->
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="stats-card stats-card-green">
+                        <Label text="⚖️ Your BMI" styleClass="stats-card-label"/>
+                        <Label fx:id="lblBMI" text="N/A" styleClass="stats-card-value"/>
+                    </VBox>
+                    
+                    <!-- Card 3: Activities -->
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="stats-card stats-card-orange">
+                        <Label text="⚡ Activities" styleClass="stats-card-label"/>
+                        <Label fx:id="lblActivitiesToday" text="0 burned" styleClass="stats-card-value"/>
+                    </VBox>
+                    
+                    <!-- Card 4: Target Progress -->
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="stats-card stats-card-purple">
+                        <Label text="🎯 Target" styleClass="stats-card-label"/>
+                        <Label fx:id="lblTargetProgress" text="0%" styleClass="stats-card-value"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Chat Interface -->
+                <VBox spacing="0" VBox.vgrow="ALWAYS" styleClass="chat-container">
+                    
+                    <!-- Chat Header -->
+                    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="chat-header">
+                        <StackPane styleClass="chat-header-icon">
+                            <Label text="🤖" style="-fx-font-size: 28;"/>
+                        </StackPane>
+                        <VBox spacing="2">
+                            <Label text="AI Assistant" styleClass="chat-header-title"/>
+                            <Label fx:id="lblChatStatus" text="Ready to help" styleClass="chat-header-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🗑️ Clear Chat" onAction="#handleClearChat" styleClass="btn-clear-chat"/>
+                    </HBox>
+
+                    <Separator/>
+
+                    <!-- Chat Messages Area -->
+                    <ScrollPane fx:id="chatScrollPane" fitToWidth="true" 
+                               styleClass="chat-scroll-pane" VBox.vgrow="ALWAYS">
+                        <VBox fx:id="chatMessagesContainer" spacing="12" 
+                              style="-fx-padding: 20;">
+                            
+                            <!-- Welcome Message -->
+                            <VBox spacing="8" styleClass="message-bot">
+                                <HBox spacing="8" alignment="TOP_LEFT">
+                                    <StackPane styleClass="message-avatar message-avatar-bot">
+                                        <Label text="🤖" style="-fx-font-size: 18;"/>
+                                    </StackPane>
+                                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                        <Label text="AI Assistant" styleClass="message-sender"/>
+                                        <Label text="Hi! I'm your AI Health Assistant. I can help you with:&#10;&#10;• Analyzing your progress and stats&#10;• Predicting calories for food items&#10;• Suggesting health tips and recommendations&#10;• Answering questions about your diet and activities&#10;&#10;Try asking me: 'How am I doing today?' or 'Predict calories for nasi goreng'"
+                                               wrapText="true" styleClass="message-text"/>
+                                    </VBox>
+                                </HBox>
+                            </VBox>
+                            
+                        </VBox>
+                    </ScrollPane>
+
+                    <Separator/>
+
+                    <!-- Input Area -->
+                    <VBox spacing="12" styleClass="chat-input-area">
+                        
+                        <!-- Quick Actions -->
+                        <HBox spacing="8">
+                            <Label text="Quick actions:" 
+                                   style="-fx-text-fill: #6B7280; -fx-font-size: 13;"/>
+                            <Button text="📊 My Progress" onAction="#handleQuickProgress" 
+                                   styleClass="btn-quick-action"/>
+                            <Button text="🍎 Predict Calories" onAction="#handleQuickPredict" 
+                                   styleClass="btn-quick-action"/>
+                            <Button text="💡 Tips" onAction="#handleQuickTips" 
+                                   styleClass="btn-quick-action"/>
+                        </HBox>
+
+                        <!-- Input Row -->
+                        <HBox spacing="12" alignment="CENTER">
+                            <TextField fx:id="txtUserInput" 
+                                      promptText="Type your message or ask about food calories..."
+                                      styleClass="chat-input-field"
+                                      onAction="#handleSendMessage"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="btnSend" text="Send" 
+                                   onAction="#handleSendMessage"
+                                   styleClass="btn-send"/>
+                        </HBox>
+
+                        <!-- Loading Indicator (Hidden by default) -->
+                        <HBox fx:id="loadingIndicator" spacing="8" alignment="CENTER_LEFT" 
+                              visible="false" managed="false"
+                              style="-fx-padding: 8; -fx-background-color: #EFF6FF; -fx-background-radius: 8;">
+                            <ProgressIndicator prefWidth="20" prefHeight="20"/>
+                            <Label text="AI is thinking..." 
+                                   style="-fx-text-fill: #4169E1; -fx-font-size: 13;"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>
