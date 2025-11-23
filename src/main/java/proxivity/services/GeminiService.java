@@ -3,6 +3,7 @@ package proxivity.services;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import io.github.cdimascio.dotenv.Dotenv;
 import okhttp3.*;
 import proxivity.dao.*;
 import proxivity.models.UserProfile;
@@ -13,12 +14,27 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Service class for integrating with Google Gemini API (FREE!)
- * Uses REST API dengan model name yang benar: gemini-2.5-flash
+ * Uses REST API with environment variable for API key security
  */
 public class GeminiService {
 
-    private static final String API_KEY = "AIzaSyCiSPRiSd-5ezzABcuHEPIcQ_sQGLdMDLo";
+    private static final String API_KEY;
     private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    
+    static {
+        // Load API key from .env file
+        Dotenv dotenv = Dotenv.configure()
+                .ignoreIfMissing()
+                .load();
+        API_KEY = dotenv.get("GEMINI_API_KEY");
+        
+        if (API_KEY == null || API_KEY.isEmpty()) {
+            throw new IllegalStateException(
+                "GEMINI_API_KEY not found in .env file. " +
+                "Please create .env file with GEMINI_API_KEY=your_api_key"
+            );
+        }
+    }
     
     private final OkHttpClient httpClient;
     private final Gson gson;
