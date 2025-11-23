@@ -77,7 +77,8 @@ public class CaloriesController implements Initializable {
             this::goToTarget,
             this::goToReports,
             this::goToTodo,
-            this::handleLogout);
+            this::handleLogout,
+            this::goToChatbot);
 
         calorieTarget = DashboardDAO.getCalorieTarget(userId);
         configureTable();
@@ -271,6 +272,15 @@ public class CaloriesController implements Initializable {
     @FXML
     private void goToTodo() {
         MainApp.setRoot("TodoView");
+    }
+
+    @FXML
+    private void goToChatbot() {
+        try {
+            MainApp.setRoot("ChatbotView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

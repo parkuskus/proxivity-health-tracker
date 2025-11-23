@@ -70,7 +70,8 @@ public class DashboardController implements Initializable {
                 this::goToTarget,
                 this::goToReports,
                 this::goToTodo,
-                this::handleLogout);
+                this::handleLogout,
+                this::goToChatbot);
             
             loadDashboardData();
             System.out.println("=== Dashboard Initialize SUCCESS ===");
@@ -205,6 +206,15 @@ public class DashboardController implements Initializable {
     @FXML
     private void goToTodo() {
         MainApp.setRoot("TodoView");
+    }
+    
+    @FXML
+    private void goToChatbot() {
+        try {
+            MainApp.setRoot("ChatbotView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     
     @FXML

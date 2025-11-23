@@ -69,7 +69,8 @@ public class TodoController implements Initializable {
             this::goToTarget,
             this::goToReports,
             this::goToTodo,
-            this::handleLogout);
+            this::handleLogout,
+            this::goToChatbot);
         selectedDate = LocalDate.now();
         currentMonth = YearMonth.now();
         
@@ -289,6 +290,15 @@ public class TodoController implements Initializable {
     @FXML
     private void goToTodo() {
         MainApp.setRoot("TodoView");
+    }
+
+    @FXML
+    private void goToChatbot() {
+        try {
+            MainApp.setRoot("ChatbotView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
