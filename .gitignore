@@ -50,6 +50,10 @@ db/proxivity.db
 # If you also want to ignore schema (optional)
 # db/schema.sql
 
+# Environment variables
+.env
+*.env
+
 # ========================
 # OS Files
 # ========================
