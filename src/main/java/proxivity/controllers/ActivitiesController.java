@@ -91,7 +91,8 @@ public class ActivitiesController implements Initializable {
             this::goToTarget,
             this::goToReports,
             this::goToTodo,
-            this::handleLogout);
+            this::handleLogout,
+            this::goToChatbot);
         
         // Initialize default activities in database
         ActivitiesDAO.initializeDefaultActivities();
@@ -325,6 +326,15 @@ public class ActivitiesController implements Initializable {
     @FXML
     private void goToTodo() {
         MainApp.setRoot("TodoView");
+    }
+
+    @FXML
+    private void goToChatbot() {
+        try {
+            MainApp.setRoot("ChatbotView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

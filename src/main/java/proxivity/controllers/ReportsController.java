@@ -63,7 +63,8 @@ public class ReportsController {
             this::goToTarget,
             this::goToReports,
             this::goToTodo,
-            this::handleLogout);
+            this::handleLogout,
+            this::goToChatbot);
         LocalDate today = LocalDate.now();
         reportDatePicker.setValue(today);
         loadReportForDate(today);
@@ -236,6 +237,7 @@ public class ReportsController {
     @FXML private void goToTarget()    { changeRoot("TargetView"); }
     @FXML private void goToReports()   { /* already here */ }
     @FXML private void goToTodo()      { changeRoot("TodoView"); }
+    @FXML private void goToChatbot()   { changeRoot("ChatbotView"); }
 
     @FXML
     private void handleLogout() {

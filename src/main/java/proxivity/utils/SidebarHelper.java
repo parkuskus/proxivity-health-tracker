@@ -40,7 +40,8 @@ public final class SidebarHelper {
             Runnable targetHandler,
             Runnable reportsHandler,
             Runnable todoHandler,
-            Runnable logoutHandler) {
+            Runnable logoutHandler,
+            Runnable chatbotHandler) {
 
         if (sidebarRoot == null) {
             return;
@@ -53,6 +54,7 @@ public final class SidebarHelper {
         bindHandler(sidebarRoot, SidebarItem.TARGET.buttonId, targetHandler);
         bindHandler(sidebarRoot, SidebarItem.REPORTS.buttonId, reportsHandler);
         bindHandler(sidebarRoot, SidebarItem.TODO.buttonId, todoHandler);
+        bindHandler(sidebarRoot, SidebarItem.CHATBOT.buttonId, chatbotHandler); // NEW - Bind chatbot handler
         bindHandler(sidebarRoot, LOGOUT_BUTTON_ID, logoutHandler);
     }
 
@@ -117,7 +119,8 @@ public final class SidebarHelper {
         ACTIVITIES("activitiesNavButton", "activitiesNavLabel"),
         TARGET("targetNavButton", "targetNavLabel"),
         REPORTS("reportsNavButton", "reportsNavLabel"),
-        TODO("todoNavButton", "todoNavLabel");
+        TODO("todoNavButton", "todoNavLabel"),
+        CHATBOT("chatbotNavButton", "chatbotNavLabel");
 
         private final String buttonId;
         private final String labelId;

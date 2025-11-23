@@ -54,7 +54,8 @@ public class ProfileController implements Initializable {
             this::goToTarget,
             this::goToReports,
             this::goToTodo,
-            this::handleLogout);
+            this::handleLogout,
+            this::goToChatbot);
         
         cbGender.getItems().addAll("Male", "Female", "Other");
         
@@ -272,6 +273,13 @@ public class ProfileController implements Initializable {
     @FXML private void goToTarget() { MainApp.setRoot("TargetView"); }
     @FXML private void goToReports() { MainApp.setRoot("ReportsView"); }
     @FXML private void goToTodo() { MainApp.setRoot("TodoView"); }
+    @FXML private void goToChatbot() {
+        try {
+            MainApp.setRoot("ChatbotView");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
     @FXML private void handleLogout() {
         SessionManager.logout();
         MainApp.setRoot("LoginView");
