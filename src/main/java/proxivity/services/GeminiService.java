@@ -1,0 +1,352 @@
+package proxivity.services;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import okhttp3.*;
+import proxivity.dao.*;
+import proxivity.models.UserProfile;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Service class for integrating with Google Gemini API (FREE!)
+ * Uses REST API dengan model name yang benar: gemini-2.5-flash
+ */
+public class GeminiService {
+
+    private static final String API_KEY = "AIzaSyCiSPRiSd-5ezzABcuHEPIcQ_sQGLdMDLo";
+    private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    
+    private final OkHttpClient httpClient;
+    private final Gson gson;
+
+    public GeminiService() {
+        this.httpClient = new OkHttpClient.Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
+                .build();
+        this.gson = new Gson();
+    }
+
+    /**
+     * Generate AI response based on user message and current user data
+     */
+    public String generateChatResponse(String userMessage, int userId) {
+        try {
+            String context = buildUserContext(userId);
+            String systemPrompt = buildSystemPrompt();
+            String fullPrompt = systemPrompt + "\n\n" + context + "\n\nUser Question: " + userMessage;
+            
+            return callGeminiAPI(fullPrompt);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Sorry, I encountered an error: " + e.getMessage();
+        }
+    }
+
+    /**
+     * Predict calories for a specific food item
+     */
+    public FoodCaloriePrediction predictFoodCalories(String foodName) {
+        try {
+            String systemPrompt = "You are a nutrition expert AI. Provide calorie predictions in a structured format.";
+            String userPrompt = buildCaloriePredictionPrompt(foodName);
+            String fullPrompt = systemPrompt + "\n\n" + userPrompt;
+            String response = callGeminiAPI(fullPrompt);
+            
+            return parseFoodCaloriePrediction(response, foodName);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new FoodCaloriePrediction(foodName, 0, "unknown", 
+                "Error: " + e.getMessage(), false);
+        }
+    }
+
+    /**
+     * Build user context from database
+     */
+    private String buildUserContext(int userId) {
+        StringBuilder context = new StringBuilder();
+        LocalDate today = LocalDate.now();
+        
+        // Get today's stats
+        double caloriesIn = DashboardDAO.getTotalCaloriesIn(userId, today);
+        double caloriesOut = DashboardDAO.getTotalCaloriesOut(userId, today);
+        int target = DashboardDAO.getCalorieTarget(userId);
+        
+        context.append("USER DATA CONTEXT:\n");
+        context.append(String.format("- Calories consumed today: %.0f kcal\n", caloriesIn));
+        context.append(String.format("- Calories burned today: %.0f kcal\n", caloriesOut));
+        context.append(String.format("- Net calories: %.0f kcal\n", caloriesIn - caloriesOut));
+        
+        if (target > 0) {
+            double progress = (caloriesIn / (double)target) * 100;
+            context.append(String.format("- Daily calorie target: %d kcal\n", target));
+            context.append(String.format("- Target progress: %.1f%%\n", progress));
+        }
+        
+        // Get BMI if available
+        UserProfile profile = ProfileDAO.getProfileByUserId(userId);
+        if (profile != null && profile.getTinggi() > 0 && profile.getBerat() > 0) {
+            double heightM = profile.getTinggi() / 100.0;
+            double bmi = profile.getBerat() / (heightM * heightM);
+            String bmiCategory = getBMICategory(bmi);
+            
+            context.append(String.format("- Height: %.0f cm\n", profile.getTinggi()));
+            context.append(String.format("- Weight: %.0f kg\n", profile.getBerat()));
+            context.append(String.format("- BMI: %.1f (%s)\n", bmi, bmiCategory));
+            context.append(String.format("- Age: %d\n", profile.getUsia()));
+            context.append(String.format("- Gender: %s\n", profile.getGender()));
+        }
+        
+        return context.toString();
+    }
+
+    /**
+     * Build system prompt for Gemini
+     */
+    private String buildSystemPrompt() {
+        return "You are ProxiBot, an expert AI Health and Fitness Assistant for the Proxivity app. " +
+               "Your role is to help users achieve their health goals through personalized guidance.\n\n" +
+               
+               "CAPABILITIES:\n" +
+               "- Analyze user's calorie intake vs. expenditure patterns\n" +
+               "- Provide evidence-based nutrition and fitness advice\n" +
+               "- Suggest meal plans and exercise routines based on user data\n" +
+               "- Help users understand their BMI and health metrics\n" +
+               "- Motivate users with encouraging, non-judgmental feedback\n" +
+               "- Answer questions about calories, macronutrients, and exercise\n\n" +
+               
+               "RESPONSE GUIDELINES:\n" +
+               "- Be conversational, warm, and supportive (like a friendly fitness coach)\n" +
+               "- Use the provided user data to give PERSONALIZED advice\n" +
+               "- Keep responses concise (100-150 words max)\n" +
+               "- Use emojis sparingly (1-2 per response) for friendly tone\n" +
+               "- Provide specific, actionable recommendations when possible\n" +
+               "- If user asks about food calories, explain you can predict them\n" +
+               "- NEVER use markdown formatting like *, **, ___, or similar\n" +
+               "- Use plain text only - no asterisks, no bold, no italic markers\n" +
+               "- For emphasis, use ALL CAPS sparingly or emojis\n\n" +
+               
+               "IMPORTANT:\n" +
+               "- Always reference the user's current stats when relevant\n" +
+               "- Celebrate progress and encourage consistency\n" +
+               "- If concerning patterns appear (very low intake), gently suggest professional consultation\n" +
+               "- Be honest if you don't have enough information to answer";
+    }
+
+    /**
+     * Build calorie prediction prompt
+     */
+    private String buildCaloriePredictionPrompt(String foodName) {
+        return String.format(
+            "You are a nutrition expert. Estimate the calories for this food item: %s\n\n" +
+            "Provide your response in this EXACT format (use plain text, NO asterisks or markdown):\n\n" +
+            "CALORIES: [number only]\n" +
+            "SERVING: [typical serving size, e.g., 'per 100 grams' or 'per medium apple']\n" +
+            "NOTES: [brief nutritional highlights in plain text - no asterisks, no bold markers]\n\n" +
+            "Example:\n" +
+            "CALORIES: 250\n" +
+            "SERVING: per 100 grams\n" +
+            "NOTES: High in protein and fiber. Good source of iron. Low in saturated fat.\n\n" +
+            "IMPORTANT: Use plain text only. Do NOT use *, **, or any markdown formatting.",
+            foodName
+        );
+    }
+
+    /**
+     * Call Gemini API using REST
+     */
+    private String callGeminiAPI(String prompt) throws IOException {
+        // Build request body
+        JsonObject requestBody = new JsonObject();
+        
+        JsonArray contents = new JsonArray();
+        JsonObject content = new JsonObject();
+        
+        JsonArray parts = new JsonArray();
+        JsonObject part = new JsonObject();
+        part.addProperty("text", prompt);
+        parts.add(part);
+        
+        content.add("parts", parts);
+        contents.add(content);
+        requestBody.add("contents", contents);
+        
+        // Generation config
+        JsonObject generationConfig = new JsonObject();
+        generationConfig.addProperty("temperature", 0.7);
+        generationConfig.addProperty("maxOutputTokens", 500);
+        requestBody.add("generationConfig", generationConfig);
+        
+        // Create request with API key in URL
+        String urlWithKey = API_URL + "?key=" + API_KEY;
+        
+        RequestBody body = RequestBody.create(
+            gson.toJson(requestBody),
+            MediaType.parse("application/json")
+        );
+        
+        Request request = new Request.Builder()
+                .url(urlWithKey)
+                .post(body)
+                .addHeader("Content-Type", "application/json")
+                .build();
+        
+        // Execute request
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                String errorBody = response.body() != null ? response.body().string() : "No error details";
+                throw new IOException("Gemini API error: " + response.code() + " - " + errorBody);
+            }
+            
+            String responseBody = response.body().string();
+            return parseGeminiResponse(responseBody);
+        }
+    }
+
+    /**
+     * Parse Gemini API response and clean markdown formatting
+     */
+    private String parseGeminiResponse(String jsonResponse) {
+        try {
+            JsonObject json = gson.fromJson(jsonResponse, JsonObject.class);
+            JsonArray candidates = json.getAsJsonArray("candidates");
+            
+            if (candidates != null && candidates.size() > 0) {
+                JsonObject candidate = candidates.get(0).getAsJsonObject();
+                JsonObject content = candidate.getAsJsonObject("content");
+                JsonArray parts = content.getAsJsonArray("parts");
+                
+                if (parts != null && parts.size() > 0) {
+                    JsonObject part = parts.get(0).getAsJsonObject();
+                    String text = part.get("text").getAsString().trim();
+                    
+                    // Remove all markdown formatting
+                    text = cleanMarkdownFormatting(text);
+                    
+                    return text;
+                }
+            }
+            
+            return "Sorry, I couldn't generate a response. Please try again.";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error parsing AI response: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Remove markdown formatting characters from text
+     */
+    private String cleanMarkdownFormatting(String text) {
+        if (text == null) return "";
+        
+        // Remove bold (**text** or __text__)
+        text = text.replaceAll("\\*\\*(.+?)\\*\\*", "$1");
+        text = text.replaceAll("__(.+?)__", "$1");
+        
+        // Remove italic (*text* or _text_)
+        text = text.replaceAll("\\*(.+?)\\*", "$1");
+        text = text.replaceAll("_(.+?)_", "$1");
+        
+        // Remove strikethrough (~~text~~)
+        text = text.replaceAll("~~(.+?)~~", "$1");
+        
+        // Remove inline code (`text`)
+        text = text.replaceAll("`(.+?)`", "$1");
+        
+        // Remove remaining standalone asterisks and underscores
+        text = text.replaceAll("(?<![\\w])\\*(?![\\w])", "");
+        text = text.replaceAll("(?<![\\w])_(?![\\w])", "");
+        
+        return text;
+    }
+
+    /**
+     * Parse food calorie prediction from AI response
+     */
+    private FoodCaloriePrediction parseFoodCaloriePrediction(String aiResponse, String foodName) {
+        try {
+            String[] lines = aiResponse.split("\n");
+            double calories = 0;
+            String serving = "per serving";
+            String notes = "";
+            
+            for (String line : lines) {
+                line = line.trim();
+                if (line.startsWith("CALORIES:")) {
+                    String calorieStr = line.replace("CALORIES:", "").trim();
+                    calorieStr = calorieStr.replaceAll("[^0-9.]", "");
+                    if (!calorieStr.isEmpty()) {
+                        calories = Double.parseDouble(calorieStr);
+                    }
+                } else if (line.startsWith("SERVING:")) {
+                    serving = line.replace("SERVING:", "").trim();
+                } else if (line.startsWith("NOTES:")) {
+                    notes = line.replace("NOTES:", "").trim();
+                }
+            }
+            
+            return new FoodCaloriePrediction(foodName, calories, serving, notes, true);
+        } catch (Exception e) {
+            return new FoodCaloriePrediction(foodName, 0, "unknown", aiResponse, false);
+        }
+    }
+
+    /**
+     * Get BMI category
+     */
+    private String getBMICategory(double bmi) {
+        if (bmi < 18.5) return "Underweight";
+        if (bmi < 25) return "Normal";
+        if (bmi < 30) return "Overweight";
+        return "Obese";
+    }
+
+    /**
+     * Inner class for Food Calorie Prediction result
+     */
+    public static class FoodCaloriePrediction {
+        private final String foodName;
+        private final double calories;
+        private final String servingSize;
+        private final String notes;
+        private final boolean success;
+
+        public FoodCaloriePrediction(String foodName, double calories, String servingSize, String notes, boolean success) {
+            this.foodName = foodName;
+            this.calories = calories;
+            this.servingSize = servingSize;
+            this.notes = notes;
+            this.success = success;
+        }
+
+        public String getFoodName() { return foodName; }
+        public double getCalories() { return calories; }
+        public String getServingSize() { return servingSize; }
+        public String getNotes() { return notes; }
+        public boolean isSuccess() { return success; }
+
+        public String toFormattedString() {
+            if (!success) {
+                return "❌ Prediction Failed\n\n" + notes;
+            }
+            
+            StringBuilder sb = new StringBuilder();
+            sb.append("🍎 Calorie Prediction for: ").append(foodName).append("\n\n");
+            sb.append(String.format("📊 Calories: %.0f kcal\n", calories));
+            sb.append("📏 Serving Size: ").append(servingSize).append("\n");
+            if (!notes.isEmpty()) {
+                sb.append("\n💡 Notes: ").append(notes);
+            }
+            sb.append("\n\nThis is an AI estimate. Actual values may vary.");
+            
+            return sb.toString();
+        }
+    }
+}
