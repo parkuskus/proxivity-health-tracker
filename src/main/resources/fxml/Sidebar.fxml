@@ -109,6 +109,15 @@
             </StackPane>
             <Label fx:id="todoNavLabel" text="To-Do List" styleClass="nav-text"/>
         </HBox>
+
+        <HBox fx:id="chatbotNavButton"
+            spacing="14" alignment="CENTER_LEFT"
+            styleClass="nav-button-box">
+            <StackPane prefWidth="22" prefHeight="22" alignment="CENTER">
+                <Label text="🤖" styleClass="nav-label-icon"/>
+            </StackPane>
+            <Label fx:id="chatbotNavLabel" text="AI Assistant" styleClass="nav-text"/>
+        </HBox>
     </VBox>
 
     <Region VBox.vgrow="ALWAYS"/>
