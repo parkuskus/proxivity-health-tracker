@@ -77,18 +77,20 @@
                             <Button onAction="#handleCalculateBMI" styleClass="btn-secondary">
                                 <graphic>
                                     <HBox spacing="8" alignment="CENTER">
-                                        <StackPane prefWidth="18" prefHeight="18">
-                                            <Rectangle width="14" height="16" style="-fx-fill: transparent; -fx-stroke: #3b82f6; -fx-stroke-width: 2; -fx-arc-width: 3; -fx-arc-height: 3;"/>
-                                            <VBox spacing="1" alignment="CENTER" translateY="1">
-                                                <HBox spacing="1">
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                        <StackPane prefWidth="20" prefHeight="20">
+                                            <Rectangle width="16" height="18" 
+                                                      style="-fx-fill: transparent; -fx-stroke: #3b82f6; -fx-stroke-width: 2; -fx-arc-width: 4; -fx-arc-height: 4;"/>
+                                            <VBox spacing="1.5" alignment="CENTER" translateY="2">
+                                                <Rectangle width="10" height="3" style="-fx-fill: #3b82f6; -fx-arc-width: 1; -fx-arc-height: 1;"/>
+                                                <HBox spacing="1.5" alignment="CENTER">
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
                                                 </HBox>
-                                                <HBox spacing="1">
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
-                                                    <Circle radius="1" style="-fx-fill: #3b82f6;"/>
+                                                <HBox spacing="1.5" alignment="CENTER">
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
+                                                    <Circle radius="1.2" style="-fx-fill: #3b82f6;"/>
                                                 </HBox>
                                             </VBox>
                                         </StackPane>
@@ -105,27 +107,28 @@
 
                         <!-- Calculator Icon -->
                         <StackPane styleClass="bmi-icon-bg">
-                            <VBox spacing="2" alignment="CENTER">
-                                <Rectangle width="32" height="38" style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2.5; -fx-arc-width: 6; -fx-arc-height: 6;"/>
-                                <VBox spacing="2" alignment="CENTER" translateY="-32">
-                                    <Rectangle width="24" height="8" style="-fx-fill: white;" arcWidth="2" arcHeight="2"/>
-                                    <HBox spacing="2" alignment="CENTER">
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
+                            <StackPane prefWidth="40" prefHeight="40">
+                                <Rectangle width="34" height="40" 
+                                          style="-fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 3; -fx-arc-width: 6; -fx-arc-height: 6;"/>
+                                <VBox spacing="2.5" alignment="CENTER" translateY="4">
+                                    <Rectangle width="22" height="6" style="-fx-fill: white; -fx-arc-width: 2; -fx-arc-height: 2;"/>
+                                    <HBox spacing="2.5" alignment="CENTER">
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
                                     </HBox>
-                                    <HBox spacing="2" alignment="CENTER">
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    <HBox spacing="2.5" alignment="CENTER">
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
                                     </HBox>
-                                    <HBox spacing="2" alignment="CENTER">
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
-                                        <Circle radius="2" style="-fx-fill: white;"/>
+                                    <HBox spacing="2.5" alignment="CENTER">
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
+                                        <Circle radius="2.5" style="-fx-fill: white;"/>
                                     </HBox>
                                 </VBox>
-                            </VBox>
+                            </StackPane>
                         </StackPane>
 
                         <Label text="Your BMI" styleClass="bmi-card-title"/>
