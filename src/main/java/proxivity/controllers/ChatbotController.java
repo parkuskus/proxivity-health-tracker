@@ -342,7 +342,7 @@ public class ChatbotController {
     @FXML
     private void handleQuickProgress() {
         txtUserInput.setText("How am I doing today?");
-        handleSendMessage();
+        Platform.runLater(this::handleSendMessage);
     }
 
     @FXML
@@ -355,7 +355,7 @@ public class ChatbotController {
     @FXML
     private void handleQuickTips() {
         txtUserInput.setText("Give me health tips");
-        handleSendMessage();
+        Platform.runLater(this::handleSendMessage);
     }
 
     // ============================================

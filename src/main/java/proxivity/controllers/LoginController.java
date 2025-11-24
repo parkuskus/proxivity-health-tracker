@@ -8,7 +8,7 @@ import javafx.scene.control.Label;
 import proxivity.MainApp;
 import proxivity.dao.UserDAO;
 import proxivity.models.User;
-import proxivity.utils.SessionManager;  // IMPORT INI!
+import proxivity.utils.SessionManager;  
 
 public class LoginController {
     @FXML private TextField usernameField;
