@@ -118,7 +118,7 @@
                         <Label text="Last 7 days overview" styleClass="chart-subtitle"/>
                     </VBox>
                     
-                    <LineChart fx:id="chartCaloriesTrend" legendVisible="true" 
+                    <LineChart fx:id="chartCaloriesTrend" legendVisible="false" 
                                prefHeight="320" animated="false">
                         <xAxis>
                             <CategoryAxis fx:id="xAxis" side="BOTTOM"/>
@@ -127,6 +127,22 @@
                             <NumberAxis fx:id="yAxis" side="LEFT"/>
                         </yAxis>
                     </LineChart>
+                    
+                    <!-- Custom Legend -->
+                    <HBox spacing="24" alignment="CENTER" style="-fx-padding: 0 0 8 0;">
+                        <HBox spacing="8" alignment="CENTER">
+                            <StackPane prefWidth="12" prefHeight="12">
+                                <javafx.scene.shape.Circle radius="6" style="-fx-fill: transparent; -fx-stroke: #3b82f6; -fx-stroke-width: 2.5;"/>
+                            </StackPane>
+                            <Label text="Calories In" style="-fx-font-size: 13; -fx-text-fill: #64748b; -fx-font-weight: 500;"/>
+                        </HBox>
+                        <HBox spacing="8" alignment="CENTER">
+                            <StackPane prefWidth="12" prefHeight="12">
+                                <javafx.scene.shape.Circle radius="6" style="-fx-fill: transparent; -fx-stroke: #f97316; -fx-stroke-width: 2.5;"/>
+                            </StackPane>
+                            <Label text="Calories Out" style="-fx-font-size: 13; -fx-text-fill: #64748b; -fx-font-weight: 500;"/>
+                        </HBox>
+                    </HBox>
                 </VBox>
                 
             </VBox>

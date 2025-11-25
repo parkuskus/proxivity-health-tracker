@@ -13,8 +13,7 @@ import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Service class for integrating with Google Gemini API (FREE!)
- * Uses REST API with environment variable for API key security
+ * Gemini API 
  */
 public class GeminiService {
 
@@ -22,7 +21,6 @@ public class GeminiService {
     private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
     
     static {
-        // Load API key from .env file
         Dotenv dotenv = Dotenv.configure()
                 .ignoreIfMissing()
                 .load();
@@ -48,9 +46,6 @@ public class GeminiService {
         this.gson = new Gson();
     }
 
-    /**
-     * Generate AI response based on user message and current user data
-     */
     public String generateChatResponse(String userMessage, int userId) {
         try {
             String context = buildUserContext(userId);
@@ -65,7 +60,7 @@ public class GeminiService {
     }
 
     /**
-     * Predict calories for a specific food item
+     * Predict calories 
      */
     public FoodCaloriePrediction predictFoodCalories(String foodName) {
         try {
@@ -83,13 +78,12 @@ public class GeminiService {
     }
 
     /**
-     * Build user context from database
+     * Build context from database
      */
     private String buildUserContext(int userId) {
         StringBuilder context = new StringBuilder();
         LocalDate today = LocalDate.now();
         
-        // Get today's stats
         double caloriesIn = DashboardDAO.getTotalCaloriesIn(userId, today);
         double caloriesOut = DashboardDAO.getTotalCaloriesOut(userId, today);
         int target = DashboardDAO.getCalorieTarget(userId);
@@ -105,7 +99,6 @@ public class GeminiService {
             context.append(String.format("- Target progress: %.1f%%\n", progress));
         }
         
-        // Get BMI if available
         UserProfile profile = ProfileDAO.getProfileByUserId(userId);
         if (profile != null && profile.getTinggi() > 0 && profile.getBerat() > 0) {
             double heightM = profile.getTinggi() / 100.0;
@@ -123,7 +116,7 @@ public class GeminiService {
     }
 
     /**
-     * Build system prompt for Gemini
+     * System Prompt
      */
     private String buildSystemPrompt() {
         return "You are ProxiBot, an expert AI Health and Fitness Assistant for the Proxivity app. " +
@@ -156,7 +149,7 @@ public class GeminiService {
     }
 
     /**
-     * Build calorie prediction prompt
+     * Calorie prediction
      */
     private String buildCaloriePredictionPrompt(String foodName) {
         return String.format(
@@ -175,10 +168,9 @@ public class GeminiService {
     }
 
     /**
-     * Call Gemini API using REST
+     * Call API
      */
     private String callGeminiAPI(String prompt) throws IOException {
-        // Build request body
         JsonObject requestBody = new JsonObject();
         
         JsonArray contents = new JsonArray();
@@ -193,13 +185,23 @@ public class GeminiService {
         contents.add(content);
         requestBody.add("contents", contents);
         
-        // Generation config
         JsonObject generationConfig = new JsonObject();
         generationConfig.addProperty("temperature", 0.7);
-        generationConfig.addProperty("maxOutputTokens", 500);
+        generationConfig.addProperty("maxOutputTokens", 2048);
         requestBody.add("generationConfig", generationConfig);
         
-        // Create request with API key in URL
+        // Add safety settings to reduce false blocks
+        JsonArray safetySettings = new JsonArray();
+        String[] categories = {"HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", 
+                              "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"};
+        for (String category : categories) {
+            JsonObject safetySetting = new JsonObject();
+            safetySetting.addProperty("category", category);
+            safetySetting.addProperty("threshold", "BLOCK_ONLY_HIGH");
+            safetySettings.add(safetySetting);
+        }
+        requestBody.add("safetySettings", safetySettings);
+        
         String urlWithKey = API_URL + "?key=" + API_KEY;
         
         RequestBody body = RequestBody.create(
@@ -213,7 +215,6 @@ public class GeminiService {
                 .addHeader("Content-Type", "application/json")
                 .build();
         
-        // Execute request
         try (Response response = httpClient.newCall(request).execute()) {
             if (!response.isSuccessful()) {
                 String errorBody = response.body() != null ? response.body().string() : "No error details";
@@ -225,67 +226,135 @@ public class GeminiService {
         }
     }
 
-    /**
-     * Parse Gemini API response and clean markdown formatting
-     */
     private String parseGeminiResponse(String jsonResponse) {
         try {
+            // Debug: Always print response for troubleshooting
+            System.out.println("DEBUG: API Response received");
+            System.out.println("DEBUG: Response length: " + jsonResponse.length());
+            
             JsonObject json = gson.fromJson(jsonResponse, JsonObject.class);
+            
+            // Check if there's an error in the response
+            if (json.has("error")) {
+                JsonObject error = json.getAsJsonObject("error");
+                String errorMessage = error.has("message") ? error.get("message").getAsString() : "Unknown error";
+                String errorCode = error.has("code") ? String.valueOf(error.get("code").getAsInt()) : "unknown";
+                System.err.println("DEBUG: API returned error - Code: " + errorCode + ", Message: " + errorMessage);
+                return "API Error (" + errorCode + "): " + errorMessage;
+            }
+            
+            // Check for candidates array
+            if (!json.has("candidates")) {
+                System.err.println("DEBUG: No 'candidates' field in response");
+                System.err.println("DEBUG: Available fields: " + json.keySet());
+                System.err.println("DEBUG: Full response: " + jsonResponse.substring(0, Math.min(500, jsonResponse.length())));
+                return "No response generated. The API might be blocking this request.";
+            }
+            
             JsonArray candidates = json.getAsJsonArray("candidates");
             
-            if (candidates != null && candidates.size() > 0) {
-                JsonObject candidate = candidates.get(0).getAsJsonObject();
-                JsonObject content = candidate.getAsJsonObject("content");
-                JsonArray parts = content.getAsJsonArray("parts");
+            if (candidates == null || candidates.size() == 0) {
+                System.err.println("DEBUG: Candidates array is empty or null");
+                return "No response generated. Please try again.";
+            }
+            
+            JsonObject candidate = candidates.get(0).getAsJsonObject();
+            System.out.println("DEBUG: Processing first candidate");
+            
+            // Check finish reason for blocked content
+            if (candidate.has("finishReason")) {
+                String finishReason = candidate.get("finishReason").getAsString();
+                System.out.println("DEBUG: Finish reason: " + finishReason);
                 
-                if (parts != null && parts.size() > 0) {
-                    JsonObject part = parts.get(0).getAsJsonObject();
-                    String text = part.get("text").getAsString().trim();
-                    
-                    // Remove all markdown formatting
-                    text = cleanMarkdownFormatting(text);
-                    
-                    return text;
+                if ("SAFETY".equals(finishReason)) {
+                    return "I apologize, but I cannot provide a response due to safety restrictions. Please try rephrasing your question.";
+                } else if ("RECITATION".equals(finishReason)) {
+                    return "Response blocked due to content policy. Please ask differently.";
+                } else if (!"STOP".equals(finishReason)) {
+                    System.out.println("DEBUG: Unusual finish reason: " + finishReason);
                 }
             }
             
-            return "Sorry, I couldn't generate a response. Please try again.";
+            // Try to get content
+            if (!candidate.has("content")) {
+                System.err.println("DEBUG: No 'content' field in candidate");
+                
+                // Check for safety ratings that might explain why
+                if (candidate.has("safetyRatings")) {
+                    System.err.println("DEBUG: Safety ratings present - content may be blocked");
+                    return "Response blocked by safety filters. Please try a different question.";
+                }
+                
+                return "No content in response. Please try again.";
+            }
+            
+            JsonObject content = candidate.getAsJsonObject("content");
+            
+            if (!content.has("parts")) {
+                System.err.println("DEBUG: No 'parts' field in content");
+                return "Invalid response structure. Please try again.";
+            }
+            
+            JsonArray parts = content.getAsJsonArray("parts");
+            
+            if (parts == null || parts.size() == 0) {
+                System.err.println("DEBUG: Parts array is empty or null");
+                return "Empty response received. Please try again.";
+            }
+            
+            JsonObject part = parts.get(0).getAsJsonObject();
+            
+            if (!part.has("text")) {
+                System.err.println("DEBUG: No 'text' field in part");
+                System.err.println("DEBUG: Part keys: " + part.keySet());
+                return "No text in response. Please try again.";
+            }
+            
+            String text = part.get("text").getAsString();
+            
+            if (text == null || text.trim().isEmpty()) {
+                System.err.println("DEBUG: Text is null or empty");
+                return "Empty response received. Please try again.";
+            }
+            
+            text = text.trim();
+            System.out.println("DEBUG: Successfully extracted text, length: " + text.length());
+            
+            // Remove all markdown formatting
+            text = cleanMarkdownFormatting(text);
+            
+            return text;
+            
         } catch (Exception e) {
             e.printStackTrace();
-            return "Error parsing AI response: " + e.getMessage();
+            System.err.println("DEBUG: Exception during parsing: " + e.getClass().getName());
+            System.err.println("DEBUG: Exception message: " + e.getMessage());
+            return "Error parsing AI response: " + e.getMessage() + ". Check console for details.";
         }
     }
     
     /**
-     * Remove markdown formatting characters from text
+     * regex
      */
     private String cleanMarkdownFormatting(String text) {
         if (text == null) return "";
         
-        // Remove bold (**text** or __text__)
         text = text.replaceAll("\\*\\*(.+?)\\*\\*", "$1");
         text = text.replaceAll("__(.+?)__", "$1");
-        
-        // Remove italic (*text* or _text_)
+
         text = text.replaceAll("\\*(.+?)\\*", "$1");
         text = text.replaceAll("_(.+?)_", "$1");
         
-        // Remove strikethrough (~~text~~)
         text = text.replaceAll("~~(.+?)~~", "$1");
         
-        // Remove inline code (`text`)
         text = text.replaceAll("`(.+?)`", "$1");
-        
-        // Remove remaining standalone asterisks and underscores
+
         text = text.replaceAll("(?<![\\w])\\*(?![\\w])", "");
         text = text.replaceAll("(?<![\\w])_(?![\\w])", "");
         
         return text;
     }
 
-    /**
-     * Parse food calorie prediction from AI response
-     */
     private FoodCaloriePrediction parseFoodCaloriePrediction(String aiResponse, String foodName) {
         try {
             String[] lines = aiResponse.split("\n");
@@ -315,7 +384,7 @@ public class GeminiService {
     }
 
     /**
-     * Get BMI category
+     * get BMI
      */
     private String getBMICategory(double bmi) {
         if (bmi < 18.5) return "Underweight";
@@ -324,9 +393,6 @@ public class GeminiService {
         return "Obese";
     }
 
-    /**
-     * Inner class for Food Calorie Prediction result
-     */
     public static class FoodCaloriePrediction {
         private final String foodName;
         private final double calories;

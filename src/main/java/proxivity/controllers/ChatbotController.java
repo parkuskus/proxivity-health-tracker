@@ -18,54 +18,25 @@ import proxivity.utils.SidebarHelper;
 import java.time.LocalDate;
 
 public class ChatbotController {
-
-    // ============================================
-    // FXML COMPONENTS
-    // ============================================
-    
-    // Sidebar
     @FXML private VBox sidebar;
-
-    // Stats Cards
     @FXML private Label lblCaloriesToday;
     @FXML private Label lblBMI;
     @FXML private Label lblActivitiesToday;
     @FXML private Label lblTargetProgress;
-
-    // Chat Elements
     @FXML private Label lblChatStatus;
     @FXML private ScrollPane chatScrollPane;
     @FXML private VBox chatMessagesContainer;
     @FXML private TextField txtUserInput;
     @FXML private Button btnSend;
     @FXML private HBox loadingIndicator;
-
-    // ============================================
-    // SERVICES
-    // ============================================
-    
     private GeminiService geminiService;
-
     private int currentUserId;
-
-    // ============================================
-    // INITIALIZATION
-    // ============================================
-
     @FXML
     public void initialize() {
         currentUserId = SessionManager.getCurrentUserId();
-
-        // Initialize Services
         geminiService = new GeminiService();
-
-        // Setup sidebar
         setupSidebar();
-
-        // Load user stats
         loadUserStats();
-
-        // Auto-scroll chat to bottom
         Platform.runLater(() -> {
             chatScrollPane.setVvalue(1.0);
         });
@@ -83,22 +54,16 @@ public class ChatbotController {
                 this::goToReports,
                 this::goToTodo,
                 this::handleLogout,
-                null  // chatbot (current page)
+                null  
         );
     }
-
-    // ============================================
-    // LOAD USER STATS
-    // ============================================
 
     private void loadUserStats() {
         LocalDate today = LocalDate.now();
 
-        // Load calories consumed today
         double caloriesIn = DashboardDAO.getTotalCaloriesIn(currentUserId, today);
         lblCaloriesToday.setText(String.format("%.0f kcal", caloriesIn));
 
-        // Load BMI
         UserProfile profile = ProfileDAO.getProfileByUserId(currentUserId);
         if (profile != null && profile.getTinggi() > 0 && profile.getBerat() > 0) {
             double heightM = profile.getTinggi() / 100.0;
@@ -108,11 +73,9 @@ public class ChatbotController {
             lblBMI.setText("N/A");
         }
 
-        // Load activities burned today
         double caloriesOut = DashboardDAO.getTotalCaloriesOut(currentUserId, today);
         lblActivitiesToday.setText(String.format("%.0f kcal", caloriesOut));
 
-        // Load target progress
         int target = DashboardDAO.getCalorieTarget(currentUserId);
         if (target > 0) {
             double progress = (caloriesIn / target) * 100;
@@ -122,10 +85,6 @@ public class ChatbotController {
         }
     }
 
-    // ============================================
-    // CHAT HANDLING WITH GEMINI API
-    // ============================================
-
     @FXML
     private void handleSendMessage() {
         String userMessage = txtUserInput.getText().trim();
@@ -133,26 +92,21 @@ public class ChatbotController {
             return;
         }
 
-        // Add user message to chat
         addUserMessage(userMessage);
         txtUserInput.clear();
 
-        // Show loading
         showLoading(true);
         lblChatStatus.setText("AI is thinking...");
 
-        // Call Gemini API in background thread
         new Thread(() -> {
             try {
                 String aiResponse;
-                
-                // Check if user is asking for calorie prediction
+
                 if (isCaloriePredictionRequest(userMessage)) {
                     String foodName = extractFoodName(userMessage);
                     FoodCaloriePrediction prediction = geminiService.predictFoodCalories(foodName);
                     aiResponse = prediction.toFormattedString();
                 } else {
-                    // General chat response with user context
                     aiResponse = geminiService.generateChatResponse(userMessage, currentUserId);
                 }
                 
@@ -166,7 +120,7 @@ public class ChatbotController {
             } catch (Exception e) {
                 e.printStackTrace();
                 Platform.runLater(() -> {
-                    String errorMsg = "❌ Sorry, I encountered an error:\n\n";
+                    String errorMsg = "Sorry, I encountered an error:\n\n";
                     
                     // Extract meaningful error message
                     String errDetail = e.getMessage();
@@ -176,7 +130,7 @@ public class ChatbotController {
                         errorMsg += e.getClass().getSimpleName();
                     }
                     
-                    errorMsg += "\n\n💡 Tips:";
+                    errorMsg += "\n\nTips:";
                     errorMsg += "\n• Check your internet connection";
                     errorMsg += "\n• Verify your Gemini API key is valid";
                     errorMsg += "\n• Make sure API key has proper permissions";
@@ -189,13 +143,8 @@ public class ChatbotController {
         }).start();
     }
 
-    /**
-     * Check if message is a calorie prediction request
-     */
     private boolean isCaloriePredictionRequest(String message) {
         String msg = message.toLowerCase();
-        
-        // Check for prediction keywords AND food context
         boolean hasPredict = msg.contains("predict") || msg.contains("kalori") || 
                            msg.contains("calories") || msg.contains("berapa kalori");
         
@@ -205,13 +154,9 @@ public class ChatbotController {
         return hasPredict && hasContext;
     }
 
-    /**
-     * Extract food name from calorie prediction request
-     */
     private String extractFoodName(String message) {
         String msg = message.toLowerCase();
         
-        // Try to find food name after various patterns
         String[] patterns = {
             "predict calories for ",
             "calories for ",
@@ -226,13 +171,11 @@ public class ChatbotController {
             int index = msg.indexOf(pattern);
             if (index != -1) {
                 String foodName = message.substring(index + pattern.length()).trim();
-                // Remove trailing question marks or punctuation
                 foodName = foodName.replaceAll("[?!.]*$", "").trim();
                 return foodName;
             }
         }
         
-        // If no pattern found, try to extract after common words
         String[] afterWords = {"for", "of", "untuk", "dari"};
         for (String word : afterWords) {
             int index = msg.lastIndexOf(word);
@@ -240,14 +183,9 @@ public class ChatbotController {
                 return message.substring(index + word.length() + 1).trim();
             }
         }
-        
-        // Last resort: return the whole message
+
         return message;
     }
-
-    // ============================================
-    // UI MESSAGE METHODS
-    // ============================================
 
     private void addUserMessage(String message) {
         VBox messageBox = new VBox(8);
@@ -326,13 +264,8 @@ public class ChatbotController {
         });
     }
 
-    // ============================================
-    // QUICK ACTION HANDLERS
-    // ============================================
-
     @FXML
     private void handleClearChat() {
-        // Keep only the welcome message (first child)
         if (chatMessagesContainer.getChildren().size() > 1) {
             chatMessagesContainer.getChildren().remove(1, chatMessagesContainer.getChildren().size());
         }
@@ -357,10 +290,6 @@ public class ChatbotController {
         txtUserInput.setText("Give me health tips");
         Platform.runLater(this::handleSendMessage);
     }
-
-    // ============================================
-    // NAVIGATION METHODS
-    // ============================================
 
     private void goToDashboard() {
         try {

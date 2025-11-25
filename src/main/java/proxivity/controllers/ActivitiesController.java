@@ -94,26 +94,21 @@ public class ActivitiesController implements Initializable {
             this::handleLogout,
             this::goToChatbot);
         
-        // Initialize default activities in database
         ActivitiesDAO.initializeDefaultActivities();
         
-        // Populate activity dropdown
         for (Activity activity : ACTIVITIES) {
             cbActivityType.getItems().add(activity.name);
         }
         
-        // Setup table columns - USING YOUR MODEL FIELD NAMES
         colActivity.setCellValueFactory(new PropertyValueFactory<>("type"));
         colDuration.setCellValueFactory(new PropertyValueFactory<>("duration"));
         colCalories.setCellValueFactory(new PropertyValueFactory<>("caloriesBurned"));
         colDate.setCellValueFactory(new PropertyValueFactory<>("date"));
 
-        // Ensure the TableView picks up the shared food-log-table styles
         if (!tblActivities.getStyleClass().contains("food-log-table")) {
             tblActivities.getStyleClass().add("food-log-table");
         }
 
-        // Make action column compact (matches Calories view)
         colAction.setPrefWidth(80);
         colAction.setMinWidth(80);
         colAction.setMaxWidth(80);
@@ -162,7 +157,6 @@ public class ActivitiesController implements Initializable {
             }
         });
         
-        // Load data
         loadActivities();
     }
     
@@ -185,8 +179,6 @@ public class ActivitiesController implements Initializable {
             double duration = Double.parseDouble(durationStr);
             double met = getMETValue(activityName);
             
-            // Assume average weight of 70kg for calculation
-            // Calories = MET × weight(kg) × duration(hours)
             calculatedCalories = met * 70 * (duration / 60.0);
             
             lblCalculatedCalories.setText(String.format("Estimated: %.0f kcal", calculatedCalories));
