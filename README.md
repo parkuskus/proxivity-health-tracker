@@ -53,12 +53,39 @@ repo-root/
 ├── pom.xml           # Maven build file
 ├── db/               # database schema and seed data
 |── doc               # documentation of ui in the project
-├── proxivity/        # main application module (Java source + resources)
-│   ├── controllers/  # UI controllers
-│   ├── dao/          # data access objects (DB layer)
-│   ├── models/       # domain models
-│   ├── services/     # business logic helpers
-│   └── utils/        # utility helpers (DB, session, PDF, UI)
+├── proxivity/             # main JavaFX application module
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/      # Java sources (package `proxivity`)
+│   │       │   └── proxivity/
+│   │       │       ├── controllers/
+│   │       │       │   ├── LoginController.java
+│   │       │       │   ├── RegisterController.java
+│   │       │       │   ├── DashboardController.java
+│   │       │       │   ├── CaloriesController.java
+│   │       │       │   ├── ActivitiesController.java
+│   │       │       │   ├── ProfileController.java
+│   │       │       │   ├── TargetController.java
+│   │       │       │   └── ReportsController.java
+│   │       │       ├── dao/
+│   │       │       │   ├── UserDAO.java
+│   │       │       │   ├── ProfileDAO.java
+│   │       │       │   ├── ActivitiesDAO.java
+│   │       │       │   ├── CaloriesDAO.java
+│   │       │       │   ├── DashboardDAO.java
+│   │       │       │   └── TargetDAO.java
+│   │       │       ├── models/
+│   │       │       │   ├── User.java
+│   │       │       │   ├── UserProfile.java
+│   │       │       │   ├── ActivityEntry.java
+│   │       │       │   └── CalorieEntry.java
+│   │       │       ├── services/
+│   │       │       │   └── ReportService.java
+│   │       │       └── utils/
+│   │       │           ├── Database.java
+│   │       │           ├── SessionManager.java
+│   │       │           └── PasswordUtils.java
+│   │       └── resources/ # FXML, CSS, images (fxml/, css/, img/)
 ├── src/              # alternative/IDE source layout
 ├── target/           # build output
 └── README.md
