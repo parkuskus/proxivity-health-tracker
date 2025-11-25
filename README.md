@@ -15,6 +15,7 @@ Proxivity is a JavaFX desktop application designed for personal health tracking.
 * Daily summary and 7-day trend charts
 * Reports view with PDF export for sharing or archiving
 * Shared sidebar navigation and responsive page layouts
+* AI Healthbot Assistant
 
 ## 3. Installation
 
@@ -81,5 +82,5 @@ This simplified structure keeps the README readable while still communicating wh
 5. Open a new pull request. If the feature meet the criteria, your feature will be considered to be included in the project!
 
 ## 7. License
-This project is licensed under the <u><a href="https://github.com/parkuskus/Makalah-Matdis-RSA_AES_Encryption/blob/main/LICENSE">MIT</a></u> License.
+This project is licensed under the <u><a href="https://github.com/parkuskus/if2150-2025-k02-g02-proxivity/blob/main/LICENSE">MIT</a></u> License.
 
