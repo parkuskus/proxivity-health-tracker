@@ -147,6 +147,6 @@ If you would like, I can export the table documentation to a separate Markdown o
    ```
 5. Open a new pull request. If the feature meet the criteria, your feature will be considered to be included in the project!
 
-## 7. License
+## 9. License
 This project is licensed under the <u><a href="https://github.com/parkuskus/if2150-2025-k02-g02-proxivity/blob/main/LICENSE">MIT</a></u> License.
 
