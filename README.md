@@ -52,6 +52,7 @@ A concise, high-level view of the repository layout. Avoids file-level detail an
 repo-root/
 ├── pom.xml           # Maven build file
 ├── db/               # database schema and seed data
+|── doc               # documentation of ui in the project
 ├── proxivity/        # main application module (Java source + resources)
 │   ├── controllers/  # UI controllers
 │   ├── dao/          # data access objects (DB layer)
@@ -65,7 +66,72 @@ repo-root/
 
 This simplified structure keeps the README readable while still communicating where to find UI code, DB access, and utilities.
 
-## 6. How to Contribute
+## 6. Implemented Modules
+
+Summary of the main modules implemented in this project. Each module includes its purpose and the primary package/components involved.
+
+- **Authentication & User Management**: handles registration, login, and user sessions.
+   - Packages/components: `proxivity.controllers` (`LoginController`, `RegisterController`), `proxivity.dao` (`UserDAO`), `proxivity.utils` (`SessionManager`, `PasswordUtils`).
+- **User Profile**: stores and updates personal profile data (name, age, weight, height, gender).
+   - Packages/components: `proxivity.controllers` (`ProfileController`), `proxivity.dao` (`ProfileDAO`), `proxivity.models` (`UserProfile`).
+- **Food & Calories**: food library, calorie tracking, and quick calorie entries.
+   - Packages/components: `proxivity.controllers` (`CaloriesController`), `proxivity.dao` (`CaloriesDAO`, `FoodDAO` / `foods` table), `proxivity.models` (`CalorieEntry`, `FoodEntry`).
+- **Physical Activities**: activity library and calories-burned calculations.
+   - Packages/components: `proxivity.controllers` (`ActivitiesController`), `proxivity.dao` (`ActivitiesDAO`), `proxivity.models` (`ActivityEntry`).
+- **Dashboard & Reports**: daily summary, 7-day trend, and PDF report export.
+   - Packages/components: `proxivity.controllers` (`DashboardController`, `ReportsController`), `proxivity.dao` (`DashboardDAO`), `proxivity.services` (`ReportService`), util `PDFExporter`.
+- **Calorie Targets**: manage user calorie targets (create/update/delete) and UI notifications.
+   - Packages/components: `proxivity.controllers` (`TargetController`), `proxivity.dao` (`TargetDAO`), `proxivity.models` (`CalorieTarget`).
+- **Schedule / To-Do**: schedule items with priority and completion status.
+   - Packages/components: `proxivity.controllers` (`TodoController`), `proxivity.dao` (`ScheduleDAO` / `schedule_items`).
+- **Utilities & Infrastructure**: DB connection, sidebar helper, PDF exporter, event bus, etc.
+   - Packages/components: `proxivity.utils` (`Database`, `SidebarHelper`, `PDFExporter`, `UIEventBus`, `PasswordUtils`).
+
+UI files are stored as FXML under `src/main/resources/fxml/` and styles under `src/main/resources/css/`.
+
+## 7. Implemented Database Tables
+
+The main database tables defined in `db/schema.sql`, with their primary columns and short descriptions.
+
+- `users`
+   - Columns: `id` (PK), `username` (UNIQUE), `password`, `fullname`.
+   - Notes: stores user accounts; passwords are stored as hashes (Argon2) after the hashing feature is enabled.
+
+- `profiles`
+   - Columns: `idProfil` (PK), `user_id` (FK → users.id), `name`, `age`, `weight`, `height`, `gender`.
+   - Notes: personal information for users.
+
+- `foods`
+   - Columns: `id` (PK), `name`, `calories_per_serving`.
+   - Notes: food library used for choice-based entries.
+
+- `activities`
+   - Columns: `id` (PK), `name`, `met_value`.
+   - Notes: activity library with MET values for calorie calculation.
+
+- `daily_logs`
+   - Columns: `id` (PK), `user_id` (FK), `date`, `food_id` (nullable), `activity_id` (nullable), `amount`, `calories`.
+   - Notes: daily records for food or activity. A CHECK constraint ensures an entry is either food or activity.
+
+- `calorie_targets`
+   - Columns: `id` (PK), `user_id` (FK), `target_kcal`, `start_date`, `end_date`.
+   - Notes: calorie targets per user for a given period.
+
+- `schedule_items`
+   - Columns: `id` (PK), `user_id` (FK), `title`, `description`, `start_time`, `end_time`, `priority`, `status`.
+   - Notes: schedule/to-do items with priority and completion status.
+
+- `calorie_entries`
+   - Columns: `id` (PK), `user_id` (FK), `food_name`, `calories`, `entry_date`, `created_at`.
+   - Notes: quick manual calorie entries without selecting from `foods`.
+
+Additional notes:
+- Indexes: `idx_daily_logs_user_date`, `idx_calorie_targets_user`, `idx_schedule_items_user_date`, `idx_calorie_entries_user_date`.
+- Many tables use `FOREIGN KEY` references to `users(id)` with `ON DELETE CASCADE`, so related data is removed when an account is deleted.
+
+If you would like, I can export the table documentation to a separate Markdown or CSV file for inclusion in the repository.
+
+## 8. How to Contribute
 1. Fork this repository
 2. Create a new branch:
    ```bash
