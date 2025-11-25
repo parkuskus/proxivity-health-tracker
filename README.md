@@ -156,8 +156,6 @@ Additional notes:
 - Indexes: `idx_daily_logs_user_date`, `idx_calorie_targets_user`, `idx_schedule_items_user_date`, `idx_calorie_entries_user_date`.
 - Many tables use `FOREIGN KEY` references to `users(id)` with `ON DELETE CASCADE`, so related data is removed when an account is deleted.
 
-If you would like, I can export the table documentation to a separate Markdown or CSV file for inclusion in the repository.
-
 ## 8. How to Contribute
 1. Fork this repository
 2. Create a new branch:
