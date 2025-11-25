@@ -46,8 +46,6 @@ Database:
 
 ## 5. Directory Structure
 
-A concise, high-level view of the repository layout. Avoids file-level detail and focuses on main folders and responsibilities.
-
 ```text
 repo-root/
 ├── pom.xml           # Maven build file
